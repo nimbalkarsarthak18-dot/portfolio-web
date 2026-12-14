@@ -11,6 +11,8 @@ import About from './sections/About';
 import Skills from './sections/Skills';
 import DataLab from './sections/DataLab';
 import Projects from './sections/Projects';
+import Certifications from './sections/Certifications';
+import EngineeringLab from './sections/EngineeringLab';
 import Journey from './sections/Journey';
 import GitHubDashboard from './sections/GitHubDashboard';
 import Contact from './sections/Contact';
@@ -20,7 +22,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
-  const sectionIds = ['hero', 'about', 'skills', 'datalab', 'projects', 'journey', 'github', 'contact'];
+  const sectionIds = ['hero', 'about', 'skills', 'datalab', 'projects', 'certifications', 'engineering-lab', 'journey', 'github', 'contact'];
   const activeSection = useActiveSection(sectionIds);
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -42,6 +44,8 @@ export default function App() {
         <Skills />
         <DataLab />
         <Projects />
+        <Certifications />
+        <EngineeringLab />
         <Journey />
         <GitHubDashboard />
         <Contact onShowToast={triggerToast} />

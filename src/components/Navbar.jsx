@@ -20,7 +20,10 @@ export default function Navbar({ activeSection }) {
     { label: 'SKILLS', href: '#skills', id: 'skills' },
     { label: 'DATA LAB', href: '#datalab', id: 'datalab' },
     { label: 'PROJECTS', href: '#projects', id: 'projects' },
+    { label: 'CERTIFICATIONS', href: '#certifications', id: 'certifications' },
+    { label: 'ENGINEERING LAB', href: '#engineering-lab', id: 'engineering-lab' },
     { label: 'JOURNEY', href: '#journey', id: 'journey' },
+    { label: 'GITHUB', href: '#github', id: 'github' },
     { label: 'CONTACT', href: '#contact', id: 'contact' }
   ];
 
