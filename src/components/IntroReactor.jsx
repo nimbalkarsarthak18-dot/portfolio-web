@@ -10,7 +10,7 @@ export default function IntroReactor() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 0.05, 14.5);
+    camera.position.set(0, 0.18, 17.2);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -182,8 +182,11 @@ export default function IntroReactor() {
       frame=requestAnimationFrame(animate);
       const t=clock.getElapsedTime();
       pointerX+=(targetX-pointerX)*0.025; pointerY+=(targetY-pointerY)*0.025;
-      emblem.rotation.set(pointerY*0.06+Math.sin(t*0.28)*0.018,t*0.075+pointerX*0.08,Math.sin(t*0.22)*0.012);
-      emblem.scale.setScalar(0.9+THREE.MathUtils.smoothstep(t,0.2,3.3)*0.1);
+      emblem.rotation.set(pointerY*0.035+Math.sin(t*0.22)*0.012,t*0.035+pointerX*0.045,Math.sin(t*0.18)*0.008);
+      const reveal=THREE.MathUtils.smoothstep(t,0.35,2.7);
+      emblem.scale.setScalar(0.76+reveal*0.16);
+      camera.position.z += (14.9-camera.position.z)*0.012;
+      crestLoader.scale.setScalar(0.94+reveal*0.06);
       unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
       orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.16; particles.rotation.y=t*0.016;
       scan.position.y=2.8-((t*0.72)%5.6);
