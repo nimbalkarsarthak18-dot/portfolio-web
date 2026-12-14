@@ -9,8 +9,8 @@ export default function IntroReactor() {
     if (!host) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 100);
-    camera.position.set(0, 0, 13.5);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 0, 14);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -19,136 +19,158 @@ export default function IntroReactor() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
 
-    const world = new THREE.Group();
-    scene.add(world);
+    const root = new THREE.Group();
+    scene.add(root);
 
-    // Dormant metallic heart: the inner core brightens as the reactor awakens.
-    const heart = new THREE.Group();
-    world.add(heart);
+    // Two interlocking neural hemispheres form an abstract, luminous AI mind.
+    const mind = new THREE.Group();
+    root.add(mind);
+    const hemisphereMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x210711, metalness: 0.72, roughness: 0.25,
+      emissive: 0x8d092b, emissiveIntensity: 0.18,
+      transparent: true, opacity: 0.42, wireframe: true
+    });
+    const left = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 3), hemisphereMaterial);
+    left.scale.set(0.72, 1.08, 0.82);
+    left.position.x = -0.64;
+    mind.add(left);
+    const right = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 3), hemisphereMaterial.clone());
+    right.scale.set(0.72, 1.08, 0.82);
+    right.position.x = 0.64;
+    mind.add(right);
+
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(1.18, 64, 48),
+      new THREE.SphereGeometry(0.66, 48, 36),
       new THREE.MeshPhysicalMaterial({
-        color: 0x17060c, metalness: 0.92, roughness: 0.19,
-        emissive: 0x8f0929, emissiveIntensity: 0.08,
-        clearcoat: 1, clearcoatRoughness: 0.12
+        color: 0x17050b, metalness: 0.82, roughness: 0.16,
+        emissive: 0xff123f, emissiveIntensity: 0.72,
+        clearcoat: 1, clearcoatRoughness: 0.08
       })
     );
-    heart.add(core);
-
-    const innerGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.83, 48, 36),
-      new THREE.MeshBasicMaterial({ color: 0xff173f, transparent: true, opacity: 0.08 })
+    mind.add(core);
+    const coreGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 40, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff1748, transparent: true, opacity: 0.12 })
     );
-    heart.add(innerGlow);
+    mind.add(coreGlow);
 
-    const cage = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.72, 2),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x5a1025, metalness: 0.88, roughness: 0.16,
-        wireframe: true, emissive: 0xe30d3b, emissiveIntensity: 0.18,
-        transparent: true, opacity: 0.55
-      })
-    );
-    heart.add(cage);
+    // Neural nodes distributed over a pair of brain-like lobes.
+    const nodeCount = 620;
+    const positions = new Float32Array(nodeCount * 3);
+    const colors = new Float32Array(nodeCount * 3);
+    const nodeVectors = [];
+    const red = new THREE.Color(0xff315b);
+    const pale = new THREE.Color(0xffc0ce);
+    for (let i = 0; i < nodeCount; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const u = Math.random() * Math.PI * 2;
+      const v = Math.acos(2 * Math.random() - 1);
+      const x = side * (0.64 + 0.78 * Math.sin(v) * Math.cos(u));
+      const y = 1.08 * Math.cos(v);
+      const z = 0.82 * Math.sin(v) * Math.sin(u);
+      const p = new THREE.Vector3(x, y, z);
+      nodeVectors.push(p);
+      positions.set([p.x, p.y, p.z], i * 3);
+      const c = red.clone().lerp(pale, Math.random() * 0.48);
+      colors.set([c.r, c.g, c.b], i * 3);
+    }
+    const nodeGeometry = new THREE.BufferGeometry();
+    nodeGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    nodeGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const nodes = new THREE.Points(nodeGeometry, new THREE.PointsMaterial({
+      size: 0.038, vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false
+    }));
+    mind.add(nodes);
 
-    const innerCage = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1.38, 1),
-      new THREE.MeshBasicMaterial({ color: 0xff6b82, wireframe: true, transparent: true, opacity: 0.16 })
-    );
-    heart.add(innerCage);
+    // Short synaptic connections form a living network across the two lobes.
+    const linkPositions = [];
+    const linkCount = 260;
+    for (let i = 0; i < linkCount; i++) {
+      const a = Math.floor(Math.random() * nodeCount);
+      let b = Math.floor(Math.random() * nodeCount);
+      if (a === b) b = (b + 1) % nodeCount;
+      linkPositions.push(nodeVectors[a], nodeVectors[b]);
+    }
+    const linkGeometry = new THREE.BufferGeometry().setFromPoints(linkPositions.flat());
+    const links = new THREE.LineSegments(linkGeometry, new THREE.LineBasicMaterial({
+      color: 0xff496b, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending
+    }));
+    mind.add(links);
 
-    // Three gyroscopic rings frame the core like a contained energy field.
-    const gyros = new THREE.Group();
-    world.add(gyros);
-    const gyroSpecs = [
-      [2.55, 0.018, 0xff3157, 0.72, [0.25, 0.15, 0.1]],
-      [3.05, 0.012, 0xff9aaa, 0.38, [1.12, 0.22, 0.62]],
-      [3.55, 0.009, 0x9c8e9b, 0.25, [0.58, 1.05, 0.28]],
-      [2.08, 0.01, 0xff526f, 0.34, [1.42, 0.55, 0.08]]
+    // Orbital data rings and a rotating geometric containment field.
+    const orbit = new THREE.Group();
+    root.add(orbit);
+    const ringSpecs = [
+      [2.55, [0.3, 0.15, 0.12], 0xff315b, 0.55],
+      [3.05, [1.15, 0.25, 0.6], 0xff9eaf, 0.28],
+      [3.55, [0.62, 1.02, 0.25], 0x9d8b9a, 0.2],
+      [2.1, [1.4, 0.5, 0.08], 0xff526f, 0.28]
     ];
-    const rings = gyroSpecs.map(([radius, tube, color, opacity, rotation]) => {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, tube, 8, 220),
+    const rings = ringSpecs.map(([radius, rotation, color, opacity]) => {
+      const mesh = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, 0.012, 8, 220),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity })
       );
-      ring.rotation.set(...rotation);
-      gyros.add(ring);
-      return ring;
+      mesh.rotation.set(...rotation);
+      orbit.add(mesh);
+      return mesh;
     });
-
-    const energyLoop = new THREE.Mesh(
-      new THREE.TorusKnotGeometry(2.05, 0.012, 260, 8, 3, 7),
-      new THREE.MeshBasicMaterial({ color: 0xff3157, transparent: true, opacity: 0.26 })
+    const cage = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(4.0, 1),
+      new THREE.MeshBasicMaterial({ color: 0xff315b, wireframe: true, transparent: true, opacity: 0.07 })
     );
-    energyLoop.rotation.set(0.7, 0.25, 0.45);
-    world.add(energyLoop);
+    root.add(cage);
 
-    // Radial filaments converge on the core, then flare outward on activation.
-    const filaments = new THREE.Group();
-    world.add(filaments);
-    const filamentLines = [];
-    for (let i = 0; i < 44; i++) {
-      const a = (i / 44) * Math.PI * 2;
-      const bend = (Math.random() - 0.5) * 0.7;
-      const points = [
-        new THREE.Vector3(Math.cos(a) * 4.9, Math.sin(a) * 4.9, (Math.random() - 0.5) * 2.8),
-        new THREE.Vector3(Math.cos(a + bend) * 3.1, Math.sin(a + bend) * 3.1, (Math.random() - 0.5) * 1.8),
-        new THREE.Vector3(Math.cos(a - bend * 0.3) * 1.3, Math.sin(a - bend * 0.3) * 1.3, (Math.random() - 0.5) * 0.8)
-      ];
-      const line = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(points),
-        new THREE.LineBasicMaterial({ color: i % 3 ? 0xff4567 : 0xffc0ca, transparent: true, opacity: 0.08 })
-      );
-      filaments.add(line);
-      filamentLines.push(line);
-    }
-
-    // A dense halo of sparks orbits the reactor.
-    const sparkCount = 2300;
-    const sparkPositions = new Float32Array(sparkCount * 3);
-    const sparkColors = new Float32Array(sparkCount * 3);
-    const red = new THREE.Color(0xff244d);
-    const pale = new THREE.Color(0xffc1cc);
-    for (let i = 0; i < sparkCount; i++) {
+    // Ambient data particles surrounding the neural core.
+    const particleCount = 2100;
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const radius = 2.25 + Math.random() * 3.25;
-      sparkPositions[i * 3] = Math.cos(angle) * radius;
-      sparkPositions[i * 3 + 1] = Math.sin(angle) * radius;
-      sparkPositions[i * 3 + 2] = (Math.random() - 0.5) * 8;
-      const c = red.clone().lerp(pale, Math.random() * 0.55);
-      sparkColors[i * 3] = c.r;
-      sparkColors[i * 3 + 1] = c.g;
-      sparkColors[i * 3 + 2] = c.b;
+      const radius = 2.4 + Math.random() * 4.2;
+      particlePositions[i * 3] = Math.cos(angle) * radius;
+      particlePositions[i * 3 + 1] = Math.sin(angle) * radius;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 8;
     }
-    const sparkGeometry = new THREE.BufferGeometry();
-    sparkGeometry.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
-    sparkGeometry.setAttribute('color', new THREE.BufferAttribute(sparkColors, 3));
-    const sparks = new THREE.Points(
-      sparkGeometry,
-      new THREE.PointsMaterial({ size: 0.032, vertexColors: true, transparent: true, opacity: 0.48, depthWrite: false })
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particles = new THREE.Points(
+      particleGeometry,
+      new THREE.PointsMaterial({ color: 0xff5472, size: 0.022, transparent: true, opacity: 0.4, depthWrite: false })
     );
-    scene.add(sparks);
+    scene.add(particles);
+
+    // Signal pulses travel along selected neural pathways.
+    const pulseCount = 36;
+    const pulsePositions = new Float32Array(pulseCount * 3);
+    const pulsePairs = Array.from({ length: pulseCount }, () => [
+      nodeVectors[Math.floor(Math.random() * nodeCount)],
+      nodeVectors[Math.floor(Math.random() * nodeCount)]
+    ]);
+    const pulseGeometry = new THREE.BufferGeometry();
+    pulseGeometry.setAttribute('position', new THREE.BufferAttribute(pulsePositions, 3));
+    const pulses = new THREE.Points(pulseGeometry, new THREE.PointsMaterial({
+      color: 0xffd4dd, size: 0.075, transparent: true, opacity: 0.95,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    mind.add(pulses);
 
     const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(2.15, 40, 32),
-      new THREE.MeshBasicMaterial({ color: 0xff143e, transparent: true, opacity: 0.025, side: THREE.BackSide })
+      new THREE.SphereGeometry(2.25, 40, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff1748, transparent: true, opacity: 0.025, side: THREE.BackSide })
     );
-    heart.add(halo);
+    mind.add(halo);
 
-    scene.add(new THREE.AmbientLight(0x92717b, 1.0));
-    const keyLight = new THREE.PointLight(0xff1647, 14, 28);
+    scene.add(new THREE.AmbientLight(0x8c6875, 1.2));
+    const keyLight = new THREE.PointLight(0xff1748, 22, 30);
     keyLight.position.set(2.5, 2.8, 4.5);
-    const rimLight = new THREE.PointLight(0x9aa9c7, 28, 22);
-    rimLight.position.set(-4, -2, -1);
-    const underLight = new THREE.PointLight(0xff365e, 8, 16);
-    underLight.position.set(0, -4, 3);
-    scene.add(keyLight, rimLight, underLight);
+    const rimLight = new THREE.PointLight(0x9ba9c9, 25, 24);
+    rimLight.position.set(-4, -2, -2);
+    const fillLight = new THREE.PointLight(0xff5578, 8, 18);
+    fillLight.position.set(0, -4, 3);
+    scene.add(keyLight, rimLight, fillLight);
 
     let frame = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let targetX = 0;
-    let targetY = 0;
+    let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
     const clock = new THREE.Clock();
     const onPointer = (event) => {
       targetX = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
@@ -167,33 +189,39 @@ export default function IntroReactor() {
     const animate = () => {
       frame = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      const activation = THREE.MathUtils.smoothstep(t, 0.35, 3.0);
-      const pulse = 1 + Math.pow(Math.max(0, Math.sin((t - 2.5) * 2.1)), 8) * 0.12;
+      const awakening = THREE.MathUtils.smoothstep(t, 0.2, 3.8);
       pointerX += (targetX - pointerX) * 0.025;
       pointerY += (targetY - pointerY) * 0.025;
 
-      heart.rotation.set(t * 0.12 + pointerY * 0.08, t * 0.19 + pointerX * 0.1, t * 0.07);
-      heart.scale.setScalar((0.92 + activation * 0.08) * pulse);
-      cage.rotation.set(-t * 0.17, t * 0.24, t * 0.12);
-      innerCage.rotation.set(t * 0.29, -t * 0.2, t * 0.33);
-      gyros.rotation.set(Math.sin(t * 0.14) * 0.16, t * 0.07, -t * 0.045);
-      rings.forEach((ring, i) => { ring.rotation.z += (i % 2 ? -1 : 1) * (0.001 + activation * 0.0015); });
-      energyLoop.rotation.y = t * 0.1;
-      energyLoop.rotation.z = t * 0.055;
-      filaments.rotation.z = -t * 0.035;
-      filamentLines.forEach((line, i) => {
-        line.material.opacity = 0.035 + activation * (0.12 + (i % 5) * 0.012);
-      });
-      sparks.rotation.z = t * (0.018 + activation * 0.035);
-      sparks.rotation.x = Math.sin(t * 0.12) * 0.08;
-      innerGlow.material.opacity = 0.04 + activation * 0.3 + Math.max(0, Math.sin(t * 2.1)) * 0.07;
-      core.material.emissiveIntensity = 0.06 + activation * 0.72 + Math.max(0, Math.sin(t * 2.1)) * 0.16;
-      halo.material.opacity = 0.015 + activation * 0.075;
-      keyLight.intensity = 10 + activation * 76 + Math.max(0, Math.sin(t * 2.1)) * 18;
-      underLight.intensity = 5 + activation * 22;
-      camera.position.x += (pointerX * 0.38 - camera.position.x) * 0.018;
-      camera.position.y += (-pointerY * 0.24 - camera.position.y) * 0.018;
-      camera.position.z = 13.5 - activation * 0.65 - Math.sin(t * 0.28) * 0.18;
+      mind.rotation.set(pointerY * 0.08 + Math.sin(t * 0.18) * 0.08, t * 0.12 + pointerX * 0.1, Math.sin(t * 0.13) * 0.05);
+      mind.scale.setScalar(0.82 + awakening * 0.18 + Math.sin(t * 1.8) * 0.012);
+      left.rotation.y = Math.sin(t * 0.4) * 0.12;
+      right.rotation.y = -Math.sin(t * 0.4) * 0.12;
+      orbit.rotation.set(Math.sin(t * 0.13) * 0.16, t * 0.06, -t * 0.04);
+      rings.forEach((ring, i) => { ring.rotation.z += (i % 2 ? -1 : 1) * 0.0015; });
+      cage.rotation.set(t * 0.035, -t * 0.05, t * 0.025);
+      particles.rotation.z = t * 0.025;
+      particles.rotation.x = Math.sin(t * 0.1) * 0.06;
+      links.material.opacity = 0.035 + awakening * 0.2 + (Math.sin(t * 2.4) + 1) * 0.025;
+      nodes.material.opacity = 0.12 + awakening * 0.7;
+      core.material.emissiveIntensity = 0.25 + awakening * 1.15 + (Math.sin(t * 2.6) + 1) * 0.12;
+      coreGlow.material.opacity = 0.04 + awakening * 0.2 + (Math.sin(t * 2.1) + 1) * 0.035;
+      halo.material.opacity = 0.012 + awakening * 0.065;
+      keyLight.intensity = 10 + awakening * 65 + (Math.sin(t * 2.2) + 1) * 7;
+      fillLight.intensity = 5 + awakening * 18;
+
+      const pulseAttr = pulseGeometry.attributes.position;
+      for (let i = 0; i < pulseCount; i++) {
+        const [a, b] = pulsePairs[i];
+        const phase = (t * (0.34 + (i % 5) * 0.045) + i / pulseCount) % 1;
+        const p = a.clone().lerp(b, phase);
+        pulseAttr.setXYZ(i, p.x, p.y, p.z);
+      }
+      pulseAttr.needsUpdate = true;
+
+      camera.position.x += (pointerX * 0.42 - camera.position.x) * 0.018;
+      camera.position.y += (-pointerY * 0.26 - camera.position.y) * 0.018;
+      camera.position.z = 14 - awakening * 0.7 - Math.sin(t * 0.25) * 0.16;
       camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
     };
@@ -215,5 +243,5 @@ export default function IntroReactor() {
     };
   }, []);
 
-  return <div ref={mount} className="intro-reactor-canvas intro-energy-core" aria-hidden="true" />;
+  return <div ref={mount} className="intro-reactor-canvas intro-ai-consciousness" aria-hidden="true" />;
 }
