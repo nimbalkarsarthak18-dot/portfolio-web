@@ -52,6 +52,7 @@ export const certifications = [
   {name:'Scikit-learn for ML Training – Part 1',issuer:'GUVI Geek Networks',date:'Date not recorded',type:'COURSE'},
   {name:'AI Fundamentals Course – Introduction to Artificial Intelligence for Beginners',issuer:'GUVI Geek Networks',date:'Date not recorded',type:'COURSE'},
   {name:'ChatGPT for Everyone: Complete Generative AI & Prompt Engineering',issuer:'GUVI Geek Networks',date:'25 October 2026',type:'COURSE'},
+  {name:'Microsoft Word',issuer:'GUVI Geek Networks',date:'25 October 2026',type:'COURSE'},
   {name:'MATLAB Essential Training',issuer:'LinkedIn Learning',date:'10 December 2026',type:'COURSE'},
   {name:'Introduction to AI Concepts',issuer:'Microsoft Learn',date:'15 November 2026',type:'BADGE'},
   {name:'Know Where to Leverage AI in Your Classroom',issuer:'Microsoft Learn',date:'14 November 2026',type:'BADGE'}
