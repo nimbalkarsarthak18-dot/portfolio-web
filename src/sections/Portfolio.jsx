@@ -75,7 +75,6 @@ export default function Portfolio() {
           <motion.div className="intro-overline" initial={{opacity:0,letterSpacing:'8px'}} animate={{opacity:1,letterSpacing:'3px'}} transition={{delay:.65,duration:.8}}>ENGINEERING × TECHNOLOGY × INTELLIGENCE</motion.div>
           <motion.h1 initial={{opacity:0,y:55,scale:.94,filter:'blur(18px)'}} animate={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} transition={{delay:1.15,duration:1.25,ease:[.16,1,.3,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
           <motion.p initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:1.65,duration:.7}}>HERALDIC CREST / AWAKENED.</motion.p>
-          <motion.div className="intro-progress" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.5}}><i/></motion.div>
           <motion.button className="intro-enter" onClick={()=>setIntroVisible(false)} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:2.2}}>ENTER PORTFOLIO <ArrowUpRight size={15}/></motion.button>
         </div>
         <div className="intro-bottomline"><span>THE CREST AWAKENS</span><span>COURAGE · VISION · EXCELLENCE</span></div>
