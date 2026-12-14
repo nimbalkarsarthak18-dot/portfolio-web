@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export default function IntroReactor() {
   const mount = useRef(null);
@@ -77,43 +78,81 @@ export default function IntroReactor() {
     addSphere(crown,0,0.57,0,0.13,0.13,0.13,paleGlow);
     [-0.55,0,0.55].forEach((x,i)=>addSphere(crown,x,i===1?0.5:0.36,0,0.075,0.075,0.075,silver));
 
-    // Twin heraldic unicorns, rearing toward the crest. Black-metal bodies with crimson edge lighting.
-    const unicorns=[];
-    const createUnicorn = (side) => {
-      const group = new THREE.Group();
-      group.position.set(side*1.75,-0.02,0.05);
-      group.scale.x = side;
-      emblem.add(group);
-      const coat = silver;
-      // Haunch, barrel, chest, raised neck and proud head.
-      addSphere(group,0,-0.38,0,0.43,0.58,0.22,coat);
-      addSphere(group,-0.02,-0.05,0.02,0.3,0.42,0.2,coat);
-      addTube(group,[[0.02,-0.02,0],[0.2,0.38,0],[0.37,0.76,0],[0.28,1.0,0]],0.16,coat,42);
-      addSphere(group,0.28,0.98,0,0.25,0.19,0.17,coat);
-      addSphere(group,0.48,0.91,0,0.13,0.09,0.12,coat);
-      // Long forward horn and ears.
-      addTube(group,[[0.29,1.1,0.03],[0.38,1.42,0.03],[0.48,1.67,0.03]],0.045,glow,24);
-      addTube(group,[[0.17,1.08,0],[0.1,1.32,0],[0.05,1.38,0]],0.045,coat,18);
-      addTube(group,[[0.39,1.08,0],[0.52,1.29,0],[0.58,1.33,0]],0.04,coat,18);
-      // Rearing forelegs, grounded hind legs, hooves.
-      addTube(group,[[0.12,0.28,0],[0.48,0.48,0],[0.67,0.72,0],[0.78,0.78,0]],0.085,coat,30);
-      addTube(group,[[0.22,0.3,0.02],[0.55,0.24,0.02],[0.7,0.48,0.02]],0.075,coat,28);
-      addTube(group,[[-0.2,-0.48,0],[-0.43,-0.78,0],[-0.62,-0.9,0]],0.105,coat,28);
-      addTube(group,[[0.12,-0.48,0.02],[0.02,-0.82,0.02],[-0.08,-0.93,0.02]],0.095,coat,28);
-      addTube(group,[[-0.62,-0.9,0],[-0.72,-0.94,0]],0.12,glow,8);
-      addTube(group,[[-0.08,-0.93,0.02],[-0.18,-0.97,0.02]],0.12,glow,8);
-      // Flowing mane, tail and heraldic feather-like flourish.
-      addTube(group,[[0.2,1.05,-0.02],[0.02,0.9,-0.02],[-0.12,0.72,-0.02],[-0.05,0.55,-0.02]],0.075,glow,30);
-      addTube(group,[[0.12,0.9,-0.03],[-0.12,0.78,-0.03],[-0.28,0.62,-0.03]],0.045,silver,24);
-      addTube(group,[[-0.38,-0.28,0],[-0.7,-0.12,0],[-0.88,0.1,0],[-0.96,0.32,0]],0.055,glow,32);
-      addTube(group,[[-0.55,-0.05,-0.02],[-0.78,0.08,-0.02],[-0.9,0.26,-0.02]],0.035,silver,24);
-      // Eye and small decorative joints.
-      addSphere(group,0.42,1.0,0.17,0.035,0.035,0.025,glow);
-      addSphere(group,-0.05,-0.25,0.2,0.09,0.09,0.05,glow);
-      unicorns.push(group);
+    // Realistic rearing equine models (CC0 GLB), replacing the former tube-and-sphere cartoon shapes.
+    const unicorns = [];
+    const legacyUnicornPlaceholders = [];
+    const gltfLoader = new GLTFLoader();
+    const unicornModelUrl = 'https://cdn.mint.gg/owned-artifacts/6449cc3eb171388e25b6cb8561c05b314378fd85088b5aac528e8c7469a040fc';
+
+    const addUnicornHorn = (parent) => {
+      const hornMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd9dce4, metalness: 0.82, roughness: 0.2,
+        emissive: 0x5a1023, emissiveIntensity: 0.18
+      });
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.62, 32), hornMaterial);
+      horn.rotation.z = -0.18;
+      horn.position.set(0.02, 0.02, 0);
+      parent.add(horn);
+      const base = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.018, 8, 32), paleGlow);
+      base.rotation.x = Math.PI / 2;
+      base.position.y = -0.28;
+      parent.add(base);
     };
-    createUnicorn(-1);
-    createUnicorn(1);
+
+    const loadRealUnicorn = (side) => {
+      const holder = new THREE.Group();
+      holder.position.set(side * 2.25, -1.0, 0.16);
+      holder.scale.x = side;
+      emblem.add(holder);
+      unicorns.push(holder);
+
+      gltfLoader.load(unicornModelUrl, (gltf) => {
+        const horse = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(horse);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        // Normalize the real horse mesh to a consistent, readable crest scale.
+        horse.position.sub(center);
+        const longest = Math.max(size.x, size.y, size.z);
+        const scale = 2.55 / longest;
+        horse.scale.setScalar(scale);
+        // The source model is a realistic rearing horse; turn its long axis toward the crest.
+        horse.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+
+        horse.traverse((node) => {
+          if (!node.isMesh) return;
+          node.castShadow = true;
+          node.receiveShadow = true;
+          if (node.material) {
+            const materials = Array.isArray(node.material) ? node.material : [node.material];
+            materials.forEach((mat) => {
+              mat = mat.clone();
+              mat.roughness = Math.min(mat.roughness ?? 0.55, 0.42);
+              mat.metalness = Math.max(mat.metalness ?? 0, 0.16);
+              mat.envMapIntensity = 1.15;
+              if (mat.color) mat.color.lerp(new THREE.Color(0xc5c8d0), 0.28);
+              if (Array.isArray(node.material)) node.material[node.material.indexOf(mat)] = mat;
+              else node.material = mat;
+            });
+          }
+        });
+        holder.add(horse);
+
+        // Place a clean, tapered horn at the head end of the rearing silhouette.
+        const hornAnchor = new THREE.Group();
+        const localBounds = new THREE.Box3().setFromObject(horse);
+        const localSize = localBounds.getSize(new THREE.Vector3());
+        hornAnchor.position.set(0, localSize.y * 0.34, side < 0 ? localSize.z * 0.34 : -localSize.z * 0.34);
+        addUnicornHorn(hornAnchor);
+        horse.add(hornAnchor);
+
+        holder.userData.loaded = true;
+      }, undefined, (error) => {
+        console.error('Realistic unicorn model could not be loaded:', error);
+      });
+    };
+    loadRealUnicorn(-1);
+    loadRealUnicorn(1);
 
     // Fine heraldic rays and floating embers frame the emblem.
     const rays=[];
@@ -293,7 +332,7 @@ export default function IntroReactor() {
       plinthRim.material.opacity=0.48+reveal*0.44;
       camera.position.z += (14.9-camera.position.z)*0.012;
       crestLoader.scale.setScalar(0.94+reveal*0.06);
-      unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
+      unicorns.forEach((u,i)=>{u.position.y=-1.0+Math.sin(t*1.2+i*Math.PI)*0.012;});
       orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.11; loaderDot.position.set(3.78*Math.cos(t*0.11),3.78*Math.sin(t*0.11),0.02);
       portal.rotation.z=-t*0.12; portalBlades.rotation.z=t*0.2; vortexCore.rotation.z=-t*0.42; vortexParticles.rotation.z=t*0.18;
       const vortexPosition=vortexGeometry.attributes.position;
