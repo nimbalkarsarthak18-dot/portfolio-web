@@ -9,8 +9,8 @@ export default function IntroReactor() {
     if (!host) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.set(0, 0.1, 12.8);
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0.05, 14.5);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -18,182 +18,164 @@ export default function IntroReactor() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
 
-    const processor = new THREE.Group();
-    scene.add(processor);
+    const emblem = new THREE.Group();
+    scene.add(emblem);
+    const crimson = new THREE.MeshStandardMaterial({ color: 0x651329, metalness: 0.82, roughness: 0.24, emissive: 0x390612, emissiveIntensity: 0.42 });
+    const silver = new THREE.MeshStandardMaterial({ color: 0xd7b9c0, metalness: 0.88, roughness: 0.2, emissive: 0x4b1827, emissiveIntensity: 0.24 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x09070b, metalness: 0.92, roughness: 0.3 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0xff315b, transparent: true, opacity: 0.8 });
+    const paleGlow = new THREE.MeshBasicMaterial({ color: 0xffc5d0, transparent: true, opacity: 0.9 });
 
-    const red = new THREE.MeshStandardMaterial({ color: 0x260713, metalness: 0.88, roughness: 0.24, emissive: 0x65051e, emissiveIntensity: 0.45 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x080a12, metalness: 0.92, roughness: 0.3 });
-    const edge = new THREE.LineBasicMaterial({ color: 0xff315b, transparent: true, opacity: 0.8 });
-    const glow = new THREE.MeshBasicMaterial({ color: 0xff315b, transparent: true, opacity: 0.65 });
-    const coreGlow = new THREE.MeshBasicMaterial({ color: 0xff8da5, transparent: true, opacity: 0.9 });
+    const addTube = (parent, points, radius, material, segments=48) => {
+      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, radius, 8, false), material);
+      parent.add(mesh);
+      return mesh;
+    };
+    const addSphere = (parent, x,y,z, sx,sy,sz, material) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), material);
+      mesh.position.set(x,y,z);
+      mesh.scale.set(sx,sy,sz);
+      parent.add(mesh);
+      return mesh;
+    };
 
-    // Layered processor package and illuminated silicon core.
-    const base = new THREE.Mesh(new THREE.BoxGeometry(3.25, 3.25, 0.42), dark);
-    processor.add(base);
-    const baseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(base.geometry), edge);
-    baseEdges.position.copy(base.position);
-    processor.add(baseEdges);
+    // Original shield insignia: a dimensional crest with an illuminated SN monogram.
+    const shieldShape = new THREE.Shape();
+    shieldShape.moveTo(-1.05, 1.42);
+    shieldShape.lineTo(1.05, 1.42);
+    shieldShape.lineTo(1.05, 0.15);
+    shieldShape.bezierCurveTo(1.02, -0.72, 0.48, -1.38, 0, -1.62);
+    shieldShape.bezierCurveTo(-0.48, -1.38, -1.02, -0.72, -1.05, 0.15);
+    shieldShape.closePath();
+    const shield = new THREE.Mesh(new THREE.ExtrudeGeometry(shieldShape, { depth: 0.24, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.07, bevelThickness: 0.07 }), crimson);
+    shield.position.z = 0.25;
+    emblem.add(shield);
+    const innerShape = new THREE.Shape();
+    innerShape.moveTo(-0.82,1.18); innerShape.lineTo(0.82,1.18); innerShape.lineTo(0.82,0.15);
+    innerShape.bezierCurveTo(0.8,-0.56,0.36,-1.13,0,-1.32);
+    innerShape.bezierCurveTo(-0.36,-1.13,-0.8,-0.56,-0.82,0.15); innerShape.closePath();
+    const inner = new THREE.Mesh(new THREE.ExtrudeGeometry(innerShape,{depth:0.06,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.025,bevelSegments:2}),dark);
+    inner.position.z=0.55; emblem.add(inner);
+    const shieldOutline = new THREE.LineSegments(new THREE.EdgesGeometry(shield.geometry), new THREE.LineBasicMaterial({color:0xff9bad,transparent:true,opacity:0.8}));
+    shieldOutline.position.copy(shield.position); emblem.add(shieldOutline);
 
-    const substrate = new THREE.Mesh(new THREE.BoxGeometry(2.72, 2.72, 0.28), red);
-    substrate.position.z = 0.34;
-    processor.add(substrate);
-    const substrateEdges = new THREE.LineSegments(new THREE.EdgesGeometry(substrate.geometry), edge);
-    substrateEdges.position.copy(substrate.position);
-    processor.add(substrateEdges);
+    // Floating initials: abstract personal monogram, not the institution's original lettermark.
+    const monogram = new THREE.Group();
+    monogram.position.set(0,0.02,0.72);
+    emblem.add(monogram);
+    const sCurve = [[-0.34,0.42,0],[0.2,0.42,0],[0.34,0.24,0],[0.22,0.05,0],[-0.2,-0.05,0],[-0.34,-0.24,0],[-0.2,-0.42,0],[0.34,-0.42,0]];
+    addTube(monogram,sCurve,0.055,paleGlow,64);
+    addTube(monogram,[[-0.12,-0.45,0],[0.05,0.0,0],[0.23,0.45,0]],0.045,glow,32);
 
-    const chip = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.62, 0.42), dark);
-    chip.position.z = 0.72;
-    processor.add(chip);
-    const chipEdges = new THREE.LineSegments(new THREE.EdgesGeometry(chip.geometry), new THREE.LineBasicMaterial({ color: 0xff7892, transparent: true, opacity: 0.95 }));
-    chipEdges.position.copy(chip.position);
-    processor.add(chipEdges);
+    // Crown above the shield: arched band, three rising points and jewel.
+    const crown = new THREE.Group();
+    crown.position.set(0,1.92,0.45);
+    emblem.add(crown);
+    addTube(crown,[[-0.72,0,0],[0,0.05,0],[0.72,0,0]],0.085,silver,36);
+    addTube(crown,[[-0.7,0.02,0],[-0.55,0.38,0],[-0.24,0.2,0],[0,0.52,0],[0.24,0.2,0],[0.55,0.38,0],[0.7,0.02,0]],0.055,glow,72);
+    addSphere(crown,0,0.57,0,0.13,0.13,0.13,paleGlow);
+    [-0.55,0,0.55].forEach((x,i)=>addSphere(crown,x,i===1?0.5:0.36,0,0.075,0.075,0.075,silver));
 
-    const core = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.08, 0.12), glow);
-    core.position.z = 0.99;
-    processor.add(core);
-    const coreInner = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.14), coreGlow);
-    coreInner.position.z = 1.08;
-    processor.add(coreInner);
+    // Twin heraldic unicorns, rearing toward the crest. Their silhouettes are newly drawn.
+    const unicorns=[];
+    const createUnicorn = (side) => {
+      const group = new THREE.Group();
+      group.position.set(side*1.75,-0.02,0.05);
+      group.scale.x = side;
+      emblem.add(group);
+      const coat = silver;
+      // Haunch, barrel, chest, raised neck and proud head.
+      addSphere(group,0,-0.38,0,0.43,0.58,0.22,coat);
+      addSphere(group,-0.02,-0.05,0.02,0.3,0.42,0.2,coat);
+      addTube(group,[[0.02,-0.02,0],[0.2,0.38,0],[0.37,0.76,0],[0.28,1.0,0]],0.16,coat,42);
+      addSphere(group,0.28,0.98,0,0.25,0.19,0.17,coat);
+      addSphere(group,0.48,0.91,0,0.13,0.09,0.12,coat);
+      // Long forward horn and ears.
+      addTube(group,[[0.29,1.1,0.03],[0.38,1.42,0.03],[0.48,1.67,0.03]],0.045,glow,24);
+      addTube(group,[[0.17,1.08,0],[0.1,1.32,0],[0.05,1.38,0]],0.045,coat,18);
+      addTube(group,[[0.39,1.08,0],[0.52,1.29,0],[0.58,1.33,0]],0.04,coat,18);
+      // Rearing forelegs, grounded hind legs, hooves.
+      addTube(group,[[0.12,0.28,0],[0.48,0.48,0],[0.67,0.72,0],[0.78,0.78,0]],0.085,coat,30);
+      addTube(group,[[0.22,0.3,0.02],[0.55,0.24,0.02],[0.7,0.48,0.02]],0.075,coat,28);
+      addTube(group,[[-0.2,-0.48,0],[-0.43,-0.78,0],[-0.62,-0.9,0]],0.105,coat,28);
+      addTube(group,[[0.12,-0.48,0.02],[0.02,-0.82,0.02],[-0.08,-0.93,0.02]],0.095,coat,28);
+      addTube(group,[[-0.62,-0.9,0],[-0.72,-0.94,0]],0.12,glow,8);
+      addTube(group,[[-0.08,-0.93,0.02],[-0.18,-0.97,0.02]],0.12,glow,8);
+      // Flowing mane, tail and heraldic feather-like flourish.
+      addTube(group,[[0.2,1.05,-0.02],[0.02,0.9,-0.02],[-0.12,0.72,-0.02],[-0.05,0.55,-0.02]],0.075,glow,30);
+      addTube(group,[[0.12,0.9,-0.03],[-0.12,0.78,-0.03],[-0.28,0.62,-0.03]],0.045,silver,24);
+      addTube(group,[[-0.38,-0.28,0],[-0.7,-0.12,0],[-0.88,0.1,0],[-0.96,0.32,0]],0.055,glow,32);
+      addTube(group,[[-0.55,-0.05,-0.02],[-0.78,0.08,-0.02],[-0.9,0.26,-0.02]],0.035,silver,24);
+      // Eye and small decorative joints.
+      addSphere(group,0.42,1.0,0.17,0.035,0.035,0.025,glow);
+      addSphere(group,-0.05,-0.25,0.2,0.09,0.09,0.05,glow);
+      unicorns.push(group);
+    };
+    createUnicorn(-1);
+    createUnicorn(1);
 
-    // Circuit traces radiate from the processor package toward glowing contact nodes.
-    const traces = [];
-    const nodes = [];
-    const directions = [];
-    for (let side = 0; side < 4; side++) {
-      for (let i = 0; i < 9; i++) {
-        const offset = (i - 4) * 0.27;
-        const start = 1.42;
-        const end = 2.65 + (i % 3) * 0.24;
-        let pts;
-        if (side === 0) pts = [[offset,start],[offset,end],[offset + (i%2 ? 0.18 : -0.18),end + 0.22]];
-        if (side === 1) pts = [[offset,-start],[offset,-end],[offset + (i%2 ? 0.18 : -0.18),-end - 0.22]];
-        if (side === 2) pts = [[start,offset],[end,offset],[end + 0.22,offset + (i%2 ? 0.18 : -0.18)]];
-        if (side === 3) pts = [[-start,offset],[-end,offset],[-end - 0.22,offset + (i%2 ? 0.18 : -0.18)]];
-        const points = pts.map(([x,y]) => new THREE.Vector3(x,y,0.16));
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xff315b, transparent: true, opacity: 0.12 }));
-        processor.add(line);
-        traces.push(line);
-        const node = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), glow.clone());
-        node.position.copy(points[points.length - 1]);
-        processor.add(node);
-        nodes.push(node);
-        directions.push((side + i / 9) / 4);
+    // Fine heraldic rays and floating embers frame the emblem.
+    const rays=[];
+    for(let side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const y=0.75-i*0.19;
+        const line=addTube(emblem,[[side*2.55,y,0],[side*2.9,y+0.25,0],[side*3.15,y+0.5,0]],0.012,glow,18);
+        rays.push(line);
       }
     }
-
-    // Processor pins and four rotating diagnostic rings.
-    const pins = [];
-    for (let i = 0; i < 20; i++) {
-      const p = (i - 9.5) * 0.14;
-      [[p,1.72],[p,-1.72],[1.72,p],[-1.72,p]].forEach(([x,y]) => {
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.055,0.22,0.12), glow);
-        pin.position.set(x,y,0.28);
-        if (Math.abs(x) > Math.abs(y)) pin.rotation.z = Math.PI / 2;
-        processor.add(pin);
-        pins.push(pin);
-      });
-    }
-
-    const rings = [];
-    [2.35, 2.8, 3.35].forEach((r,i) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 160), new THREE.MeshBasicMaterial({ color: i===1 ? 0xff7892 : 0xff315b, transparent: true, opacity: 0.24 }));
-      ring.rotation.x = 0.18 + i * 0.13;
-      ring.position.z = -0.45 - i * 0.12;
-      scene.add(ring);
-      rings.push(ring);
+    const orbit = new THREE.Group();
+    scene.add(orbit);
+    [3.2,3.65,4.1].forEach((r,i)=>{
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.008,6,180),new THREE.MeshBasicMaterial({color:i===1?0xff9bad:0xff315b,transparent:true,opacity:0.22}));
+      ring.rotation.x=0.15+i*0.12; orbit.add(ring);
     });
 
-    // Small data particles orbit the chip during startup.
-    const particleCount = 1500;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const r = 2.2 + Math.random() * 3.2;
-      positions.set([Math.cos(a)*r, (Math.random()-0.5)*6.5, (Math.random()-0.5)*2.8], i*3);
-    }
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
-    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0xff5475, size: 0.022, transparent: true, opacity: 0.55, depthWrite: false }));
+    const count=1700, positions=new Float32Array(count*3);
+    for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=2.4+Math.random()*3.6;positions.set([Math.cos(a)*r,(Math.random()-0.5)*7,(Math.random()-0.5)*3],i*3);}
+    const particleGeometry=new THREE.BufferGeometry();
+    particleGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    const particles=new THREE.Points(particleGeometry,new THREE.PointsMaterial({color:0xff5475,size:0.02,transparent:true,opacity:0.55,depthWrite:false}));
     scene.add(particles);
 
-    // A vertical boot beam and a subtle energy halo.
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.025), new THREE.MeshBasicMaterial({ color: 0xffb0c0, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
-    beam.position.z = 1.5;
-    scene.add(beam);
-    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.05, 64), new THREE.MeshBasicMaterial({ color: 0xff1748, transparent: true, opacity: 0.08, side: THREE.DoubleSide }));
-    halo.position.set(0,0,0.48);
-    processor.add(halo);
-
-    scene.add(new THREE.AmbientLight(0x8e5264, 1.15));
-    const key = new THREE.PointLight(0xff1748, 34, 24);
-    key.position.set(3,3,5);
-    const rim = new THREE.PointLight(0x9aa9d0, 22, 22);
-    rim.position.set(-4,1,-3);
+    const scan=new THREE.Mesh(new THREE.PlaneGeometry(7.5,0.025),new THREE.MeshBasicMaterial({color:0xffc0cd,transparent:true,opacity:0.8,side:THREE.DoubleSide}));
+    scan.position.z=2.0; scene.add(scan);
+    scene.add(new THREE.AmbientLight(0x8e5264,1.2));
+    const key=new THREE.PointLight(0xff1748,38,25); key.position.set(3,3,5);
+    const rim=new THREE.PointLight(0xc2d3ff,24,24); rim.position.set(-4,1,-3);
     scene.add(key,rim);
 
-    let frame = 0;
-    let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
-    const clock = new THREE.Clock();
-    const onPointer = event => {
-      targetX = (event.clientX / Math.max(window.innerWidth,1)-0.5)*2;
-      targetY = (event.clientY / Math.max(window.innerHeight,1)-0.5)*2;
-    };
-    const resize = () => {
-      const w = host.clientWidth || window.innerWidth || 1;
-      const h = host.clientHeight || window.innerHeight || 1;
-      camera.aspect = w/h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w,h);
-    };
-    resize();
-    window.addEventListener('pointermove',onPointer,{passive:true});
-    window.addEventListener('resize',resize);
+    let frame=0, pointerX=0,pointerY=0,targetX=0,targetY=0;
+    const clock=new THREE.Clock();
+    const onPointer=e=>{targetX=(e.clientX/Math.max(window.innerWidth,1)-0.5)*2;targetY=(e.clientY/Math.max(window.innerHeight,1)-0.5)*2;};
+    const resize=()=>{const w=host.clientWidth||window.innerWidth||1,h=host.clientHeight||window.innerHeight||1;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+    resize(); window.addEventListener('pointermove',onPointer,{passive:true}); window.addEventListener('resize',resize);
 
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      pointerX += (targetX-pointerX)*0.025;
-      pointerY += (targetY-pointerY)*0.025;
-      processor.rotation.set(pointerY*0.08 + Math.sin(t*0.3)*0.025, t*0.12 + pointerX*0.1, Math.sin(t*0.2)*0.018);
-      processor.scale.setScalar(0.88 + THREE.MathUtils.smoothstep(t,0.25,3.2)*0.12);
-      rings.forEach((ring,i) => { ring.rotation.z += (i%2 ? -1 : 1)*0.0018; });
-      particles.rotation.y = t*0.018;
-      traces.forEach((line,i) => {
-        const phase = (t*0.65 + directions[i]*3.2) % 1;
-        line.material.opacity = 0.16 + Math.max(0,Math.sin(phase*Math.PI))*0.72;
-      });
-      nodes.forEach((node,i) => {
-        const pulse = 0.55 + (Math.sin(t*3.2 + i*0.65)+1)*0.5;
-        node.scale.setScalar(pulse);
-        node.material.opacity = 0.35 + pulse*0.55;
-      });
-      pins.forEach((pin,i) => { pin.material.opacity = 0.45 + (Math.sin(t*2+i*0.2)+1)*0.25; });
-      core.scale.setScalar(0.94 + (Math.sin(t*2.5)+1)*0.035);
-      coreInner.material.opacity = 0.55 + (Math.sin(t*3.4)+1)*0.2;
-      halo.scale.setScalar(0.92 + (Math.sin(t*1.8)+1)*0.12);
-      halo.material.opacity = 0.04 + (Math.sin(t*2)+1)*0.035;
-      beam.position.y = 2.4 - ((t*0.9)%4.8);
-      key.intensity = 22 + (Math.sin(t*2.1)+1)*9;
-      camera.position.x += (pointerX*0.34-camera.position.x)*0.018;
-      camera.position.y += (-pointerY*0.22-camera.position.y)*0.018;
-      camera.lookAt(0,0,0);
-      renderer.render(scene,camera);
+    const animate=()=>{
+      frame=requestAnimationFrame(animate);
+      const t=clock.getElapsedTime();
+      pointerX+=(targetX-pointerX)*0.025; pointerY+=(targetY-pointerY)*0.025;
+      emblem.rotation.set(pointerY*0.06+Math.sin(t*0.28)*0.018,t*0.075+pointerX*0.08,Math.sin(t*0.22)*0.012);
+      emblem.scale.setScalar(0.9+THREE.MathUtils.smoothstep(t,0.2,3.3)*0.1);
+      unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
+      orbit.rotation.z=t*0.025; particles.rotation.y=t*0.016;
+      scan.position.y=2.8-((t*0.72)%5.6);
+      key.intensity=25+(Math.sin(t*2.1)+1)*8;
+      camera.position.x+=(pointerX*0.3-camera.position.x)*0.018;
+      camera.position.y+=(-pointerY*0.2-camera.position.y)*0.018;
+      camera.lookAt(0,0,0); renderer.render(scene,camera);
     };
     animate();
 
-    return () => {
+    return ()=>{
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove',onPointer);
       window.removeEventListener('resize',resize);
-      scene.traverse(object => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) (Array.isArray(object.material)?object.material:[object.material]).forEach(material=>material.dispose());
-      });
+      scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});
       renderer.dispose();
-      if (renderer.domElement.parentNode===host) host.removeChild(renderer.domElement);
+      if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);
     };
   }, []);
 
-  return <div ref={mount} className="intro-reactor-canvas intro-neural-processor" aria-hidden="true" />;
+  return <div ref={mount} className="intro-reactor-canvas intro-heraldic-unicorn" aria-hidden="true" />;
 }
