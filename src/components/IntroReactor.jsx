@@ -20,11 +20,11 @@ export default function IntroReactor() {
 
     const emblem = new THREE.Group();
     scene.add(emblem);
-    const crimson = new THREE.MeshStandardMaterial({ color: 0x651329, metalness: 0.82, roughness: 0.24, emissive: 0x390612, emissiveIntensity: 0.42 });
-    const silver = new THREE.MeshStandardMaterial({ color: 0xd7b9c0, metalness: 0.88, roughness: 0.2, emissive: 0x4b1827, emissiveIntensity: 0.24 });
+    const crimson = new THREE.MeshStandardMaterial({ color: 0x7a071f, metalness: 0.86, roughness: 0.22, emissive: 0x4a0012, emissiveIntensity: 0.55 });
+    const silver = new THREE.MeshStandardMaterial({ color: 0x171015, metalness: 0.94, roughness: 0.24, emissive: 0x3b0614, emissiveIntensity: 0.42 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x09070b, metalness: 0.92, roughness: 0.3 });
-    const glow = new THREE.MeshBasicMaterial({ color: 0xff315b, transparent: true, opacity: 0.8 });
-    const paleGlow = new THREE.MeshBasicMaterial({ color: 0xffc5d0, transparent: true, opacity: 0.9 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0xe50936, transparent: true, opacity: 0.88 });
+    const paleGlow = new THREE.MeshBasicMaterial({ color: 0xff294f, transparent: true, opacity: 0.95 });
 
     const addTube = (parent, points, radius, material, segments=48) => {
       const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
@@ -77,7 +77,7 @@ export default function IntroReactor() {
     addSphere(crown,0,0.57,0,0.13,0.13,0.13,paleGlow);
     [-0.55,0,0.55].forEach((x,i)=>addSphere(crown,x,i===1?0.5:0.36,0,0.075,0.075,0.075,silver));
 
-    // Twin heraldic unicorns, rearing toward the crest. Their silhouettes are newly drawn.
+    // Twin heraldic unicorns, rearing toward the crest. Black-metal bodies with crimson edge lighting.
     const unicorns=[];
     const createUnicorn = (side) => {
       const group = new THREE.Group();
@@ -142,7 +142,7 @@ export default function IntroReactor() {
     scan.position.z=2.0; scene.add(scan);
     scene.add(new THREE.AmbientLight(0x8e5264,1.2));
     const key=new THREE.PointLight(0xff1748,38,25); key.position.set(3,3,5);
-    const rim=new THREE.PointLight(0xc2d3ff,24,24); rim.position.set(-4,1,-3);
+    const rim=new THREE.PointLight(0x8f102c,24,24); rim.position.set(-4,1,-3);
     scene.add(key,rim);
 
     let frame=0, pointerX=0,pointerY=0,targetX=0,targetY=0;
