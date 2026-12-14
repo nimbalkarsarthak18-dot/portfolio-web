@@ -124,6 +124,33 @@ export default function IntroReactor() {
         rays.push(line);
       }
     }
+    // Circular startup progress halo surrounding both unicorns and the shield.
+    const crestLoader = new THREE.Group();
+    scene.add(crestLoader);
+    const loaderTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(3.78, 0.018, 8, 220),
+      new THREE.MeshBasicMaterial({ color: 0x651022, transparent: true, opacity: 0.42 })
+    );
+    crestLoader.add(loaderTrack);
+    const loaderArc = new THREE.Mesh(
+      new THREE.TorusGeometry(3.78, 0.045, 10, 220, Math.PI * 1.72),
+      new THREE.MeshBasicMaterial({ color: 0xff294f, transparent: true, opacity: 0.95 })
+    );
+    loaderArc.rotation.z = -Math.PI * 0.86;
+    crestLoader.add(loaderArc);
+    const loaderGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(3.78, 0.085, 6, 220, Math.PI * 1.72),
+      new THREE.MeshBasicMaterial({ color: 0xd80d36, transparent: true, opacity: 0.12 })
+    );
+    loaderGlow.rotation.z = loaderArc.rotation.z;
+    crestLoader.add(loaderGlow);
+    const loaderDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffb2c0 })
+    );
+    loaderDot.position.set(3.78, 0, 0.02);
+    crestLoader.add(loaderDot);
+
     const orbit = new THREE.Group();
     scene.add(orbit);
     [3.2,3.65,4.1].forEach((r,i)=>{
@@ -158,7 +185,7 @@ export default function IntroReactor() {
       emblem.rotation.set(pointerY*0.06+Math.sin(t*0.28)*0.018,t*0.075+pointerX*0.08,Math.sin(t*0.22)*0.012);
       emblem.scale.setScalar(0.9+THREE.MathUtils.smoothstep(t,0.2,3.3)*0.1);
       unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
-      orbit.rotation.z=t*0.025; particles.rotation.y=t*0.016;
+      orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.16; particles.rotation.y=t*0.016;
       scan.position.y=2.8-((t*0.72)%5.6);
       key.intensity=25+(Math.sin(t*2.1)+1)*8;
       camera.position.x+=(pointerX*0.3-camera.position.x)*0.018;
