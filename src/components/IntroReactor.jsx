@@ -124,16 +124,17 @@ export default function IntroReactor() {
           node.castShadow = true;
           node.receiveShadow = true;
           if (node.material) {
-            const materials = Array.isArray(node.material) ? node.material : [node.material];
-            materials.forEach((mat) => {
-              mat = mat.clone();
+            const tuneMaterial = (source) => {
+              const mat = source.clone();
               mat.roughness = Math.min(mat.roughness ?? 0.55, 0.42);
               mat.metalness = Math.max(mat.metalness ?? 0, 0.16);
               mat.envMapIntensity = 1.15;
               if (mat.color) mat.color.lerp(new THREE.Color(0xc5c8d0), 0.28);
-              if (Array.isArray(node.material)) node.material[node.material.indexOf(mat)] = mat;
-              else node.material = mat;
-            });
+              return mat;
+            };
+            node.material = Array.isArray(node.material)
+              ? node.material.map(tuneMaterial)
+              : tuneMaterial(node.material);
           }
         });
         holder.add(horse);
