@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, ExternalLink, Award, Code2, Cpu, Database, Cloud, Shield, Bot, Layers3, X, Menu } from 'lucide-react';
 import portrait from '../assets/portrait.jpg';
+import IntroReactor from '../components/IntroReactor';
 import { projects, projectCategories, certifications } from '../data/portfolioData';
 
 const icons = { 'MACHINE LEARNING': BrainIcon, IoT: Cpu, ROBOTICS: Bot, AWS: Cloud, CYBERSECURITY: Shield };
@@ -63,15 +64,16 @@ export default function Portfolio() {
   const repoCount=projects.filter(p=>p.repo).length;
   return <>
     <AnimatePresence>
-      {introVisible && <motion.div className="cinematic-intro" initial={{opacity:1}} exit={{opacity:0,scale:1.025,filter:'blur(12px)'}} transition={{duration:.9,ease:[.76,0,.24,1]}}>
+      {introVisible && <motion.div className="cinematic-intro cinematic-intro-3d" initial={{opacity:1}} exit={{opacity:0,scale:1.04,filter:'blur(16px)'}} transition={{duration:1.15,ease:[.76,0,.24,1]}}>
+        <IntroReactor />
         <div className="intro-grid"/>
         <div className="intro-scan"/>
         <div className="intro-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:`${(i*47+9)%100}%`,top:`${(i*31+7)%100}%`,animationDelay:`${i*.13}s`,animationDuration:`${3+(i%5)*.7}s`}}/>)}</div>
         <div className="intro-corner intro-corner-tl">SN / PORTFOLIO SYSTEM</div><div className="intro-corner intro-corner-br">INDIA · 2026 — 2027 / ONLINE</div>
         <div className="intro-core">
-          <motion.div className="intro-monogram" initial={{scale:.65,opacity:0,rotateY:80}} animate={{scale:1,opacity:1,rotateY:0}} transition={{duration:1.1,ease:'easeOut'}}>SN</motion.div>
+          <motion.div className="intro-monogram" initial={{scale:.35,opacity:0,rotateY:180,filter:'blur(12px)'}} animate={{scale:1,opacity:1,rotateY:0,filter:'blur(0px)'}} transition={{duration:1.45,ease:[.16,1,.3,1]}}>SN</motion.div>
           <motion.div className="intro-overline" initial={{opacity:0,letterSpacing:'8px'}} animate={{opacity:1,letterSpacing:'3px'}} transition={{delay:.65,duration:.8}}>ENGINEERING × TECHNOLOGY × INTELLIGENCE</motion.div>
-          <motion.h1 initial={{opacity:0,y:38,filter:'blur(14px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{delay:1,duration:1,ease:[.2,.8,.2,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
+          <motion.h1 initial={{opacity:0,y:55,scale:.94,filter:'blur(18px)'}} animate={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} transition={{delay:1.15,duration:1.25,ease:[.16,1,.3,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
           <motion.p initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:1.65,duration:.7}}>BUILDING WHAT'S NEXT.</motion.p>
           <motion.div className="intro-progress" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.5}}><i/></motion.div>
           <motion.button className="intro-enter" onClick={()=>setIntroVisible(false)} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:2.2}}>ENTER PORTFOLIO <ArrowUpRight size={15}/></motion.button>
