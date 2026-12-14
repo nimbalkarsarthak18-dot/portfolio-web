@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, ExternalLink, Award, Code2, Cpu, Database, Cloud, Shield, Bot, Layers3, X, Menu } from 'lucide-react';
 import portrait from '../assets/portrait.jpg';
@@ -53,6 +53,8 @@ function SectionHead({number,label,title,sub}) {
 }
 
 export default function Portfolio() {
+  const [introVisible,setIntroVisible]=useState(true);
+  useEffect(()=>{ const timer=window.setTimeout(()=>setIntroVisible(false),6200); return ()=>window.clearTimeout(timer); },[]);
   const [active,setActive]=useState('ALL');
   const [selected,setSelected]=useState(null);
   const [showAllCerts,setShowAllCerts]=useState(false);
@@ -60,6 +62,23 @@ export default function Portfolio() {
   const visibleCerts=showAllCerts?certifications:certifications.slice(0,9);
   const repoCount=projects.filter(p=>p.repo).length;
   return <>
+    <AnimatePresence>
+      {introVisible && <motion.div className="cinematic-intro" initial={{opacity:1}} exit={{opacity:0,scale:1.025,filter:'blur(12px)'}} transition={{duration:.9,ease:[.76,0,.24,1]}}>
+        <div className="intro-grid"/>
+        <div className="intro-scan"/>
+        <div className="intro-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{'--i':i}}/>)}</div>
+        <div className="intro-corner intro-corner-tl">SN / PORTFOLIO SYSTEM</div><div className="intro-corner intro-corner-br">INDIA · 2026 — 2027 / ONLINE</div>
+        <div className="intro-core">
+          <motion.div className="intro-monogram" initial={{scale:.65,opacity:0,rotateY:80}} animate={{scale:1,opacity:1,rotateY:0}} transition={{duration:1.1,ease:'easeOut'}}>SN</motion.div>
+          <motion.div className="intro-overline" initial={{opacity:0,letterSpacing:'8px'}} animate={{opacity:1,letterSpacing:'3px'}} transition={{delay:.65,duration:.8}}>ENGINEERING × TECHNOLOGY × INTELLIGENCE</motion.div>
+          <motion.h1 initial={{opacity:0,y:38,filter:'blur(14px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{delay:1,duration:1,ease:[.2,.8,.2,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
+          <motion.p initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:1.65,duration:.7}}>BUILDING WHAT'S NEXT.</motion.p>
+          <motion.div className="intro-progress" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.5}}><i/></motion.div>
+          <motion.button className="intro-enter" onClick={()=>setIntroVisible(false)} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:2.2}}>ENTER PORTFOLIO <ArrowUpRight size={15}/></motion.button>
+        </div>
+        <div className="intro-bottomline"><span>INITIALIZING EXPERIENCE</span><span>3D ENVIRONMENT / READY</span></div>
+      </motion.div>}
+    </AnimatePresence>
     <Header/>
     <main>
       <section className="hero-section" id="home">
@@ -92,7 +111,13 @@ export default function Portfolio() {
       <section className="projects-section section-wrap" id="projects">
         <SectionHead number="02" label="SELECTED WORK" title={<>PROJECTS IN<br/><span>FIVE DIMENSIONS.</span></>} sub="Explore machine learning, connected devices, robotics, cloud and defensive security. Filter the work by domain."/>
         <div className="project-toolbar"><div className="filter-tabs">{projectCategories.map(c=><button key={c} className={active===c?'filter-active':''} onClick={()=>setActive(c)}>{c}</button>)}</div><div className="project-count">SHOWING <b>{filtered.length.toString().padStart(2,'0')}</b> / 25</div></div>
-        <div className="projects-grid">{filtered.map((p,i)=><ProjectCard key={p.id} project={p} index={i} onOpen={setSelected}/>)}</div>
+        {active==='ALL' ? projectCategories.filter(category=>category!=='ALL').map(category=>{
+          const groupProjects=projects.filter(project=>project.category===category);
+          return <section className="project-group" key={category}>
+            <div className="project-group-heading"><span>{category}</span><b>05 PROJECTS</b><i/></div>
+            <div className="projects-grid">{groupProjects.map((p,i)=><ProjectCard key={p.id} project={p} index={i} onOpen={setSelected}/>)}</div>
+          </section>;
+        }) : <div className="projects-grid">{filtered.map((p,i)=><ProjectCard key={p.id} project={p} index={i} onOpen={setSelected}/>)}</div>}
         <div className="project-disclaimer"><span>PROJECT TRANSPARENCY</span><p>GitHub buttons appear only where a repository has been verified. Prototype, research and concept entries are clearly labelled and are not represented as published code.</p></div>
       </section>
 
