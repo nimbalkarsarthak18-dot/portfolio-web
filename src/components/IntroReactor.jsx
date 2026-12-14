@@ -193,6 +193,68 @@ export default function IntroReactor() {
     loaderDot.position.set(3.78, 0, 0.02);
     crestLoader.add(loaderDot);
 
+    // Vast energy-vortex portal: concentric rings and segmented crimson arcs.
+    const portal = new THREE.Group();
+    portal.position.set(0, 0, -2.6);
+    scene.add(portal);
+    const portalOuter = new THREE.Mesh(
+      new THREE.TorusGeometry(5.55, 0.12, 14, 240),
+      new THREE.MeshStandardMaterial({ color: 0x410817, metalness: 0.9, roughness: 0.2, emissive: 0xe50936, emissiveIntensity: 1.8 })
+    );
+    portal.add(portalOuter);
+    [5.18, 4.92, 4.62].forEach((radius, i) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, i === 0 ? 0.035 : 0.018, 8, 220),
+        new THREE.MeshBasicMaterial({ color: i === 1 ? 0xff244f : 0xb90c31, transparent: true, opacity: i === 1 ? 0.82 : 0.48 })
+      );
+      ring.rotation.z = i * 0.12;
+      portal.add(ring);
+    });
+    // Individual luminous blades create the segmented, rotating portal iris.
+    const portalBlades = new THREE.Group();
+    portal.add(portalBlades);
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(i % 4 === 0 ? 0.16 : 0.075, i % 4 === 0 ? 0.72 : 0.42, 0.09),
+        new THREE.MeshBasicMaterial({ color: i % 4 === 0 ? 0xff526f : 0x9d0929, transparent: true, opacity: i % 4 === 0 ? 0.95 : 0.62 })
+      );
+      blade.position.set(Math.cos(a) * 5.34, Math.sin(a) * 5.34, 0);
+      blade.rotation.z = a + Math.PI / 2;
+      portalBlades.add(blade);
+    }
+    const vortexCore = new THREE.Group();
+    vortexCore.position.set(0, 0, -0.8);
+    portal.add(vortexCore);
+    for (let i = 0; i < 7; i++) {
+      const spiral = new THREE.Mesh(
+        new THREE.TorusGeometry(0.8 + i * 0.27, 0.012 + (i % 2) * 0.008, 6, 160),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff173f : 0xff8095, transparent: true, opacity: 0.28 })
+      );
+      spiral.scale.set(1, 0.72, 1);
+      spiral.rotation.z = i * 0.42;
+      vortexCore.add(spiral);
+    }
+    const vortexLight = new THREE.PointLight(0xff123f, 28, 18);
+    vortexLight.position.set(0, 0, -1.4);
+    portal.add(vortexLight);
+
+    // Spiral particle stream flowing around the portal aperture.
+    const vortexCount = 950;
+    const vortexPositions = new Float32Array(vortexCount * 3);
+    const vortexSeeds = [];
+    for (let i = 0; i < vortexCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 1.2 + Math.random() * 4.25;
+      const height = (Math.random() - 0.5) * 0.65;
+      vortexSeeds.push({ angle, radius, height, speed: 0.12 + Math.random() * 0.42 });
+      vortexPositions.set([Math.cos(angle) * radius, Math.sin(angle) * radius, height], i * 3);
+    }
+    const vortexGeometry = new THREE.BufferGeometry();
+    vortexGeometry.setAttribute('position', new THREE.BufferAttribute(vortexPositions, 3));
+    const vortexParticles = new THREE.Points(vortexGeometry, new THREE.PointsMaterial({ color: 0xff496c, size: 0.035, transparent: true, opacity: 0.82, depthWrite: false }));
+    portal.add(vortexParticles);
+
     const orbit = new THREE.Group();
     scene.add(orbit);
     [3.2,3.65,4.1].forEach((r,i)=>{
@@ -232,7 +294,15 @@ export default function IntroReactor() {
       camera.position.z += (14.9-camera.position.z)*0.012;
       crestLoader.scale.setScalar(0.94+reveal*0.06);
       unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
-      orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.11; loaderDot.position.set(3.78*Math.cos(t*0.11),3.78*Math.sin(t*0.11),0.02); particles.rotation.y=t*0.016;
+      orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.11; loaderDot.position.set(3.78*Math.cos(t*0.11),3.78*Math.sin(t*0.11),0.02);
+      portal.rotation.z=-t*0.12; portalBlades.rotation.z=t*0.2; vortexCore.rotation.z=-t*0.42; vortexParticles.rotation.z=t*0.18;
+      const vortexPosition=vortexGeometry.attributes.position;
+      vortexSeeds.forEach((seed,i)=>{const a=seed.angle+t*seed.speed;const r=seed.radius+Math.sin(t*1.4+i)*0.045;vortexPosition.setXYZ(i,Math.cos(a)*r,Math.sin(a)*r,seed.height+Math.sin(t*1.7+i*.1)*.08);});
+      vortexPosition.needsUpdate=true;
+      const approach=THREE.MathUtils.smoothstep(t,5.2,7.5);
+      camera.position.z+=(14.9-approach*5.2-camera.position.z)*0.012;
+      vortexLight.intensity=22+Math.sin(t*2.3)*7;
+      particles.rotation.y=t*0.016;
       scan.position.y=2.8-((t*0.72)%5.6);
       key.intensity=25+(Math.sin(t*2.1)+1)*8;
       camera.position.x+=(pointerX*0.3-camera.position.x)*0.018;
