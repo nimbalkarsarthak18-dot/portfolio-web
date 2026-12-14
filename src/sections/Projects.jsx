@@ -103,7 +103,7 @@ function getProjects(fieldName) {
   if (fieldName === 'Machine Learning') {
     return projectsData.filter((project) => project.category === 'Machine Learning');
   }
-  if (fieldName === 'IoT') {
+  if (fieldName === 'Data Analytics') {\n    return projectsData.filter((project) => project.category === 'Data Analytics');\n  }\n  if (fieldName === 'IoT') {
     return projectsData.filter((project) => project.category === 'IoT & Robotics');
   }
   if (fieldName === 'AWS') return [awsProject];
