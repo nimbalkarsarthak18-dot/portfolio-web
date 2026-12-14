@@ -1,359 +1,287 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Activity, ArrowUpRight, BrainCircuit, CheckCircle2, Clock3, Cloud,
+  Code2, Cpu, Database, Eye, Github, Layers3, Network, Server,
+  ShieldCheck, Sparkles, Terminal, Wifi
+} from 'lucide-react';
 import { projectsData } from '../data/projectsData';
-import { ExternalLink, Github, ArrowUpRight, Cpu, Eye } from 'lucide-react';
 import ProjectModal from '../components/ProjectModal';
 
+const fields = [
+  {
+    name: 'Machine Learning',
+    theme: 'ml',
+    icon: BrainCircuit,
+    eyebrow: 'MODEL RESEARCH // PREDICTIVE SYSTEMS',
+    title: 'MACHINE LEARNING LAB',
+    description: 'A focused environment for model training, evaluation, data exploration and predictive systems.',
+    labels: ['MODEL TRAINING', 'FEATURE ANALYSIS', 'PERFORMANCE METRICS'],
+    stats: ['PYTHON', 'SCIKIT-LEARN', 'MODEL EVALUATION']
+  },
+  {
+    name: 'AWS',
+    theme: 'aws',
+    icon: Cloud,
+    eyebrow: 'CLOUD INFRASTRUCTURE // DEPLOYMENT',
+    title: 'CLOUD OPERATIONS ENVIRONMENT',
+    description: 'Cloud architecture, model storage and application deployment workflows.',
+    labels: ['S3 MODEL STORAGE', 'CLOUD SERVICES', 'WEB APP DEPLOYMENT'],
+    stats: ['AMAZON S3', 'CLOUD', 'DEPLOYMENT']
+  },
+  {
+    name: 'IoT',
+    theme: 'iot',
+    icon: Cpu,
+    eyebrow: 'CONNECTED HARDWARE // EDGE SYSTEMS',
+    title: 'EMBEDDED SYSTEMS WORKBENCH',
+    description: 'A hardware-focused workspace for microcontrollers, sensor networks and automation.',
+    labels: ['ESP32 / ARDUINO', 'SENSOR TELEMETRY', 'AUTOMATION'],
+    stats: ['MICROCONTROLLERS', 'SENSORS', 'CONTROL SYSTEMS']
+  },
+  {
+    name: 'Cybersecurity',
+    theme: 'security',
+    icon: ShieldCheck,
+    eyebrow: 'DEFENSIVE SECURITY // NETWORK VISIBILITY',
+    title: 'SECURITY OPERATIONS ROOM',
+    description: 'Defensive security experiments, authorized network checks and evidence-based monitoring.',
+    labels: ['NETWORK MONITORING', 'TCP SERVICE CHECKS', 'CSV REPORTING'],
+    stats: ['PYTHON', 'NETWORKING', 'DEFENSIVE SECURITY']
+  },
+  {
+    name: 'Generative AI',
+    theme: 'genai',
+    icon: Sparkles,
+    eyebrow: 'GENERATIVE SYSTEMS // LANGUAGE MODELS',
+    title: 'GENERATIVE AI STUDIO',
+    description: 'A dedicated space for language-model applications, retrieval workflows and AI-assisted tools.',
+    labels: ['LLM APPLICATIONS', 'RETRIEVAL WORKFLOWS', 'AI ASSISTANTS'],
+    stats: ['LLMs', 'RAG', 'AI APPLICATIONS']
+  }
+];
+
+const awsProject = {
+  id: 'AWS-01',
+  title: 'STUDENT SCORE PREDICTION — AWS DEPLOYMENT',
+  category: 'AWS',
+  tech: ['AWS S3', 'Python', 'Scikit-learn', 'Web Application'],
+  models: ['Trained ML Model', 'S3 Model Storage', 'Web Application Integration'],
+  shortDesc: 'Student score prediction application using a trained machine-learning model uploaded to Amazon S3.',
+  fullDesc: 'Cloud deployment work for the student score prediction project. The trained model is stored in Amazon S3 and used by a web application to support student score predictions.',
+  architecture: 'Web Application → Prediction Logic → Model Artifact in Amazon S3 → Predicted Student Score',
+  metrics: [
+    { label: 'Cloud Storage', value: 'Amazon S3' },
+    { label: 'Model', value: 'Student Score Prediction' },
+    { label: 'Application', value: 'Web-based Prediction Interface' }
+  ],
+  githubUrl: 'https://github.com/nimbalkarsarthak18-dot/student-score-predictions',
+  highlight: 'Machine Learning on AWS',
+  status: 'DEPLOYED'
+};
+
+const securityProject = {
+  id: 'CY-01',
+  title: 'NETWORK SECURITY MONITORING SYSTEM',
+  category: 'Cybersecurity',
+  tech: ['Python', 'TCP', 'Socket Programming', 'CSV'],
+  models: ['Host Reachability Check', 'Limited TCP Port Checks', 'CSV Report Export'],
+  shortDesc: 'A defensive-learning tool for localhost or authorized private lab hosts, with limited TCP checks and CSV reporting.',
+  fullDesc: 'A small Python defensive-security project for learning and evidence collection. It accepts localhost or private/loopback IP addresses, checks a limited list of TCP ports, summarizes observed results and exports a CSV report. It does not exploit services or collect credentials.',
+  architecture: 'Authorized Local Target → Host / TCP Checks → Status Summary → CSV Evidence Report',
+  metrics: [
+    { label: 'Scope', value: 'Localhost / Authorized Private Hosts' },
+    { label: 'Checks', value: 'Limited TCP Port Checks' },
+    { label: 'Output', value: 'CSV Monitoring Report' }
+  ],
+  githubUrl: 'https://github.com/nimbalkarsarthak18-dot/network-monitoring-program',
+  highlight: 'Defensive Network Monitoring',
+  status: 'REPOSITORY AVAILABLE'
+};
+
+function getProjects(fieldName) {
+  if (fieldName === 'Machine Learning') {
+    return projectsData.filter((project) => project.category === 'Machine Learning');
+  }
+  if (fieldName === 'IoT') {
+    return projectsData.filter((project) => project.category === 'IoT & Robotics');
+  }
+  if (fieldName === 'AWS') return [awsProject];
+  if (fieldName === 'Cybersecurity') return [securityProject];
+  return [];
+}
+
+function EnvironmentPanel({ field }) {
+  const Icon = field.icon;
+  return (
+    <motion.div
+      key={field.theme}
+      className={'field-environment env-' + field.theme}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.35 }}
+    >
+      <div className="environment-topline">
+        <span><i /> ENVIRONMENT // {field.name.toUpperCase()}</span>
+        <span className="environment-live"><Activity size={13} /> SYSTEM READY</span>
+      </div>
+      <div className="environment-core">
+        <div className="environment-copy">
+          <span className="environment-eyebrow">{field.eyebrow}</span>
+          <h3>{field.title}</h3>
+          <p>{field.description}</p>
+          <div className="environment-stats">
+            {field.stats.map((item) => <span key={item}>{item}</span>)}
+          </div>
+        </div>
+        <div className="environment-visual" aria-hidden="true">
+          <div className="environment-orbit orbit-one" />
+          <div className="environment-orbit orbit-two" />
+          <div className="environment-icon"><Icon size={62} strokeWidth={1.25} /></div>
+          <div className="environment-widget widget-a">
+            {field.theme === 'ml' ? <><Activity size={16} /><span>MODEL ACCURACY</span><b>R² / RMSE</b></> :
+             field.theme === 'aws' ? <><Cloud size={16} /><span>OBJECT STORAGE</span><b>S3 // REGION</b></> :
+             field.theme === 'iot' ? <><Wifi size={16} /><span>DEVICE LINK</span><b>ESP32 // MQTT</b></> :
+             field.theme === 'security' ? <><ShieldCheck size={16} /><span>MONITOR STATUS</span><b>DEFENSIVE</b></> :
+             <><Sparkles size={16} /><span>MODEL INTERFACE</span><b>LLM // RAG</b></>}
+          </div>
+          <div className="environment-widget widget-b">
+            <span>{field.labels[0]}</span>
+            <span>{field.labels[1]}</span>
+            <span>{field.labels[2]}</span>
+          </div>
+          <div className="environment-scanline" />
+        </div>
+      </div>
+      <div className="environment-bottomline">
+        <span>FIELD PROFILE LOADED</span>
+        <span>SN // PROJECT INTELLIGENCE</span>
+      </div>
+    </motion.div>
+  );
+}
+
+function ProjectCard({ project, onDetails }) {
+  const isOngoing = /ACTIVE|ONGOING|PROTOTYPE/i.test(project.status || '');
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.3 }}
+      className="field-project-card"
+    >
+      <div className="field-project-head">
+        <span className="project-code">{project.id} //</span>
+        <span className={'project-status ' + (isOngoing ? 'status-active' : 'status-done')}>
+          {isOngoing ? <Clock3 size={13} /> : <CheckCircle2 size={13} />}
+          {project.status}
+        </span>
+      </div>
+      <div className="field-project-body">
+        <span className="project-category">{project.category.toUpperCase()} / PROJECT FILE</span>
+        <h3>{project.title}</h3>
+        <p>{project.shortDesc}</p>
+        <div className="project-tech-list">
+          {project.tech.map((tech) => <span key={tech}>{tech}</span>)}
+        </div>
+        {project.models && (
+          <div className="project-model-line">
+            <Layers3 size={14} />
+            <span>{project.models.join(' • ')}</span>
+          </div>
+        )}
+      </div>
+      <div className="field-project-actions">
+        <button type="button" onClick={() => onDetails(project)}><Eye size={15} /> DETAILS</button>
+        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer"><Github size={15} /> SOURCE CODE <ArrowUpRight size={13} /></a>
+      </div>
+    </motion.article>
+  );
+}
+
 export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState('ALL');
+  const [activeField, setActiveField] = useState('Machine Learning');
   const [selectedProject, setSelectedProject] = useState(null);
-
-  const categories = ['ALL', 'Machine Learning', 'Data Analytics', 'IoT & Robotics'];
-
-  const filteredProjects = activeCategory === 'ALL'
-    ? projectsData
-    : projectsData.filter((p) => p.category === activeCategory);
+  const activeConfig = fields.find((field) => field.name === activeField) || fields[0];
+  const visibleProjects = useMemo(() => getProjects(activeField), [activeField]);
 
   return (
-    <section
-      id="projects"
-      style={{
-        padding: '7rem 2rem',
-        position: 'relative',
-        backgroundColor: '#07070a',
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)'
-      }}
-    >
-      <div style={{ maxWidth: '1360px', margin: '0 auto' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              color: '#ff2a3a',
-              letterSpacing: '3px'
-            }}
-          >
-            04 / SELECTED PROJECTS
-          </span>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(229, 9, 20, 0.25)' }} />
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '0.7rem',
-              color: '#52525b',
-              letterSpacing: '2px'
-            }}
-          >
-            INDEX // 09 ARTIFACTS
-          </span>
+    <section id="projects" className="projects-intelligence">
+      <div className="projects-intelligence-inner">
+        <div className="projects-kicker">
+          <span>PROJECTS &amp; INNOVATION LAB</span>
+          <span className="projects-kicker-line" />
+          <small>FIELD INDEX // 05 DOMAINS</small>
         </div>
 
-        {/* Title & Filter Bar */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            flexWrap: 'wrap',
-            gap: '2rem',
-            marginBottom: '3.5rem'
-          }}
-        >
+        <div className="projects-heading">
           <div>
-            <h2
-              style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)',
-                fontWeight: 900,
-                lineHeight: 1.1,
-                letterSpacing: '-1px',
-                color: '#ffffff',
-                textTransform: 'uppercase',
-                margin: '0 0 0.75rem 0'
-              }}
-            >
-              ENGINEERED ARTIFACTS &<br />
-              <span style={{ color: '#ff2a3a' }}>INTELLIGENT SYSTEMS</span>
-            </h2>
-            <p
-              style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontSize: '1.05rem',
-                color: '#8e8e99',
-                maxWidth: '620px',
-                lineHeight: 1.6
-              }}
-            >
-              A selection of machine learning architectures, statistical data pipelines, and cyber-physical
-              IoT rover systems built with practical rigor.
-            </p>
+            <h2>PROJECT <span>INTELLIGENCE</span></h2>
+            <p>Explore my work by technology field. Select a field to view the projects I have built.</p>
           </div>
-
-          {/* Filter Categories */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              background: 'rgba(12, 12, 16, 0.8)',
-              padding: '6px',
-              borderRadius: '4px',
-              border: '1px solid rgba(255, 255, 255, 0.08)'
-            }}
-          >
-            {categories.map((cat) => {
-              const isSelected = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  data-magnetic="true"
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: '3px',
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    letterSpacing: '1px',
-                    background: isSelected ? '#e50914' : 'transparent',
-                    color: isSelected ? '#ffffff' : '#8e8e99',
-                    boxShadow: isSelected ? '0 0 15px rgba(229, 9, 20, 0.4)' : 'none',
-                    transition: 'all 0.25s ease'
-                  }}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
+          <div className="projects-heading-mark"><Network size={48} strokeWidth={1} /><span>ENGINEERING<br />MEETS INTELLIGENCE</span></div>
         </div>
 
-        {/* Project Cards Grid */}
-        <motion.div
-          layout
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))',
-            gap: '2rem'
-          }}
-          className="projects-grid"
-        >
-          <AnimatePresence>
-            {filteredProjects.map((proj) => (
-              <motion.div
-                key={proj.id}
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.35 }}
-                data-interactive="card"
-                className="project-card hud-corner"
-                style={{
-                  background: 'rgba(12, 12, 16, 0.75)',
-                  border: '1px solid rgba(229, 9, 20, 0.25)',
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                  position: 'relative',
-                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-                }}
+        <div className="field-selector" role="tablist" aria-label="Project technology fields">
+          <span className="field-selector-label">SELECT FIELD :</span>
+          {fields.map((field) => {
+            const Icon = field.icon;
+            const selected = activeField === field.name;
+            return (
+              <button
+                key={field.name}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={'field-selector-button' + (selected ? ' is-selected' : '')}
+                onClick={() => setActiveField(field.name)}
               >
-                {/* Top Card Bar */}
-                <div>
-                  <div
-                    style={{
-                      padding: '0.85rem 1.4rem',
-                      background: 'rgba(16, 16, 22, 0.9)',
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.72rem'
-                    }}
-                  >
-                    <span style={{ color: '#ff2a3a', fontWeight: 700 }}>
-                      PROJECT {proj.id}
-                    </span>
-                    <span style={{ color: '#71717a' }}>
-                      // {proj.category.toUpperCase()}
-                    </span>
-                  </div>
+                <Icon size={21} strokeWidth={1.7} />
+                <span>{field.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
-                  {/* Card Content */}
-                  <div style={{ padding: '1.75rem 1.5rem' }}>
-                    <h3
-                      style={{
-                        fontFamily: "'Syne', sans-serif",
-                        fontSize: '1.35rem',
-                        fontWeight: 800,
-                        color: '#ffffff',
-                        letterSpacing: '0.5px',
-                        marginBottom: '0.75rem',
-                        lineHeight: 1.25
-                      }}
-                    >
-                      {proj.title}
-                    </h3>
+        <AnimatePresence mode="wait">
+          <EnvironmentPanel field={activeConfig} />
+        </AnimatePresence>
 
-                    <p
-                      style={{
-                        fontFamily: "'Space Grotesk', sans-serif",
-                        fontSize: '0.92rem',
-                        color: '#a1a1aa',
-                        lineHeight: 1.6,
-                        marginBottom: '1.5rem'
-                      }}
-                    >
-                      {proj.shortDesc}
-                    </p>
+        <div className="projects-results-heading">
+          <div>
+            <span>//</span>
+            <h3>MY {activeField.toUpperCase()} PROJECTS</h3>
+          </div>
+          <small>{visibleProjects.length} {visibleProjects.length === 1 ? 'PROJECT' : 'PROJECTS'}</small>
+        </div>
 
-                    {/* Tech Pills */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '1.5rem' }}>
-                      {proj.tech.map((t) => (
-                        <span
-                          key={t}
-                          style={{
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontSize: '0.7rem',
-                            color: '#ff2a3a',
-                            background: 'rgba(229, 9, 20, 0.08)',
-                            border: '1px solid rgba(229, 9, 20, 0.22)',
-                            padding: '3px 8px',
-                            borderRadius: '3px'
-                          }}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Models / Sub-attributes if any */}
-                    {proj.models && (
-                      <div
-                        style={{
-                          fontSize: '0.75rem',
-                          fontFamily: "'JetBrains Mono', monospace",
-                          color: '#71717a',
-                          borderLeft: '2px solid rgba(229, 9, 20, 0.5)',
-                          paddingLeft: '0.75rem',
-                          marginBottom: '1rem'
-                        }}
-                      >
-                        <span style={{ color: '#ffffff' }}>Algorithms:</span> {proj.models.join(' • ')}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Actions Footer */}
-                <div
-                  style={{
-                    padding: '1rem 1.5rem',
-                    background: 'rgba(8, 8, 12, 0.8)',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem'
-                  }}
-                >
-                  <button
-                    onClick={() => setSelectedProject(proj)}
-                    data-magnetic="true"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      color: '#ffffff',
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      padding: '0.5rem 0.9rem',
-                      borderRadius: '3px',
-                      transition: 'all 0.25s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#ff1a2a';
-                      e.currentTarget.style.color = '#ff1a2a';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                      e.currentTarget.style.color = '#ffffff';
-                    }}
-                  >
-                    <Eye size={14} />
-                    <span>SYSTEM SPECS</span>
-                  </button>
-
-                  <a
-                    href={proj.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-magnetic="true"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      color: '#ff2a3a',
-                      textDecoration: 'none',
-                      padding: '0.5rem 0.9rem',
-                      borderRadius: '3px',
-                      border: '1px solid rgba(229, 9, 20, 0.3)',
-                      background: 'rgba(229, 9, 20, 0.08)',
-                      transition: 'all 0.25s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = '#e50914';
-                      e.currentTarget.style.color = '#ffffff';
-                      e.currentTarget.style.boxShadow = '0 0 15px rgba(229, 9, 20, 0.5)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(229, 9, 20, 0.08)';
-                      e.currentTarget.style.color = '#ff2a3a';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                  >
-                    <Github size={14} />
-                    <span>GITHUB REPO</span>
-                    <ArrowUpRight size={13} />
-                  </a>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {visibleProjects.length > 0 ? (
+          <motion.div layout className="field-project-grid">
+            <AnimatePresence mode="popLayout">
+              {visibleProjects.map((project) => (
+                <ProjectCard key={project.id} project={project} onDetails={setSelectedProject} />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          <motion.div
+            className="projects-empty-state"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            key={activeField}
+          >
+            <Sparkles size={30} />
+            <span>FIELD INITIALIZED // NO PROJECT FILES PUBLISHED</span>
+            <h3>GENERATIVE AI PROJECTS COMING SOON</h3>
+            <p>This space is ready for your own Generative AI work. Projects will appear here when you add them.</p>
+          </motion.div>
+        )}
       </div>
 
-      {/* Project Details Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
-
-      <style>{`
-        .project-card:hover {
-          border-color: rgba(229, 9, 20, 0.65) !important;
-          transform: translateY(-4px);
-          box-shadow: 0 15px 40px rgba(229, 9, 20, 0.2) !important;
-        }
-        @media (max-width: 600px) {
-          .projects-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </section>
   );
 }
