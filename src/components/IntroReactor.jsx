@@ -124,6 +124,48 @@ export default function IntroReactor() {
         rays.push(line);
       }
     }
+    // Low circular display plinth gives the crest a grounded, cinematic stage.
+    const plinth = new THREE.Group();
+    plinth.position.set(0, -2.55, 0.12);
+    emblem.add(plinth);
+    const plinthBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.42, 2.58, 0.24, 96, 1, false),
+      new THREE.MeshStandardMaterial({ color: 0x10090d, metalness: 0.94, roughness: 0.26, emissive: 0x26000b, emissiveIntensity: 0.35 })
+    );
+    plinth.add(plinthBody);
+    const plinthTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.32, 2.42, 0.055, 96),
+      new THREE.MeshStandardMaterial({ color: 0x260a13, metalness: 0.9, roughness: 0.22 })
+    );
+    plinthTop.position.y = 0.145;
+    plinth.add(plinthTop);
+    const plinthRim = new THREE.Mesh(
+      new THREE.TorusGeometry(2.43, 0.035, 10, 120),
+      new THREE.MeshBasicMaterial({ color: 0xff173f, transparent: true, opacity: 0.92 })
+    );
+    plinthRim.rotation.x = Math.PI / 2;
+    plinthRim.position.y = 0.08;
+    plinth.add(plinthRim);
+    const plinthInnerRim = new THREE.Mesh(
+      new THREE.TorusGeometry(1.95, 0.012, 8, 120),
+      new THREE.MeshBasicMaterial({ color: 0xff526e, transparent: true, opacity: 0.48 })
+    );
+    plinthInnerRim.rotation.x = Math.PI / 2;
+    plinthInnerRim.position.y = 0.18;
+    plinth.add(plinthInnerRim);
+
+    // Dark reflective floor plane and subtle red horizon light.
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({ color: 0x050406, metalness: 0.72, roughness: 0.34, emissive: 0x100006, emissiveIntensity: 0.22 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, -3.05, -1.4);
+    scene.add(floor);
+    const floorGlow = new THREE.PointLight(0xff123d, 16, 12);
+    floorGlow.position.set(0, -2.5, 2.2);
+    scene.add(floorGlow);
+
     // Circular startup progress halo surrounding both unicorns and the shield.
     const crestLoader = new THREE.Group();
     scene.add(crestLoader);
@@ -185,10 +227,12 @@ export default function IntroReactor() {
       emblem.rotation.set(pointerY*0.035+Math.sin(t*0.22)*0.012,t*0.035+pointerX*0.045,Math.sin(t*0.18)*0.008);
       const reveal=THREE.MathUtils.smoothstep(t,0.35,2.7);
       emblem.scale.setScalar(0.76+reveal*0.16);
+      plinth.scale.setScalar(0.82+reveal*0.18);
+      plinthRim.material.opacity=0.48+reveal*0.44;
       camera.position.z += (14.9-camera.position.z)*0.012;
       crestLoader.scale.setScalar(0.94+reveal*0.06);
       unicorns.forEach((u,i)=>{u.position.y=-0.02+Math.sin(t*1.2+i*Math.PI)*0.035;});
-      orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.16; particles.rotation.y=t*0.016;
+      orbit.rotation.z=t*0.025; crestLoader.rotation.z=-t*0.11; loaderDot.position.set(3.78*Math.cos(t*0.11),3.78*Math.sin(t*0.11),0.02); particles.rotation.y=t*0.016;
       scan.position.y=2.8-((t*0.72)%5.6);
       key.intensity=25+(Math.sin(t*2.1)+1)*8;
       camera.position.x+=(pointerX*0.3-camera.position.x)*0.018;
