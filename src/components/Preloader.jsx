@@ -20,16 +20,16 @@ export default function Preloader({ onComplete }) {
           clearInterval(interval);
           setTimeout(() => {
             onComplete?.();
-          }, 450);
+          }, 1100);
           return 100;
         }
-        const increment = Math.floor(Math.random() * 8) + 4;
+        const increment = Math.floor(Math.random() * 5) + 2;
         const next = Math.min(100, prev + increment);
         const currentStage = stages.find(s => next <= s.threshold) || stages[stages.length - 1];
         setStage(currentStage.text);
         return next;
       });
-    }, 45);
+    }, 75);
 
     return () => clearInterval(interval);
   }, [onComplete]);
