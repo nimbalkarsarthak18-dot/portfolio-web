@@ -55,7 +55,7 @@ function SectionHead({number,label,title,sub}) {
 
 export default function Portfolio() {
   const [introVisible,setIntroVisible]=useState(true);
-  useEffect(()=>{ const timer=window.setTimeout(()=>setIntroVisible(false),6200); return ()=>window.clearTimeout(timer); },[]);
+  useEffect(()=>{ const timer=window.setTimeout(()=>setIntroVisible(false),7600); return ()=>window.clearTimeout(timer); },[]);
   const [active,setActive]=useState('ALL');
   const [selected,setSelected]=useState(null);
   const [showAllCerts,setShowAllCerts]=useState(false);
@@ -71,11 +71,11 @@ export default function Portfolio() {
         <div className="intro-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:`${(i*47+9)%100}%`,top:`${(i*31+7)%100}%`,animationDelay:`${i*.13}s`,animationDuration:`${3+(i%5)*.7}s`}}/>)}</div>
         <div className="intro-corner intro-corner-tl">SN / PORTFOLIO SYSTEM</div><div className="intro-corner intro-corner-br">INDIA · 2026 — 2027 / ONLINE</div>
         <div className="intro-core">
-          <motion.div className="intro-monogram" initial={{scale:.35,opacity:0,rotateY:180,filter:'blur(12px)'}} animate={{scale:1,opacity:1,rotateY:0,filter:'blur(0px)'}} transition={{duration:1.45,ease:[.16,1,.3,1]}}>SN</motion.div>
-          <motion.div className="intro-overline" initial={{opacity:0,letterSpacing:'8px'}} animate={{opacity:1,letterSpacing:'3px'}} transition={{delay:.65,duration:.8}}>ENGINEERING × TECHNOLOGY × INTELLIGENCE</motion.div>
-          <motion.h1 initial={{opacity:0,y:55,scale:.94,filter:'blur(18px)'}} animate={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} transition={{delay:1.15,duration:1.25,ease:[.16,1,.3,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
-          <motion.p initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:1.65,duration:.7}}>HERALDIC CREST / AWAKENED.</motion.p>
-          <motion.button className="intro-enter" onClick={()=>setIntroVisible(false)} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:2.2}}>ENTER PORTFOLIO <ArrowUpRight size={15}/></motion.button>
+          <motion.div className="intro-overline" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:1.9,duration:.8}}>ENGINEERING × DATA × INTELLIGENCE</motion.div>
+          
+          <motion.h1 initial={{opacity:0,y:55,scale:.94,filter:'blur(18px)'}} animate={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} transition={{delay:2.35,duration:1.1,ease:[.16,1,.3,1]}}>SARTHAK <span>NIMBALKAR</span></motion.h1>
+          <motion.p initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:3.05,duration:.7}}>A MIND BUILT TO CREATE WHAT’S NEXT.</motion.p>
+          <motion.button className="intro-enter" onClick={()=>setIntroVisible(false)} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:3.7}}>ENTER PORTFOLIO <ArrowUpRight size={15}/></motion.button>
         </div>
         <div className="intro-bottomline"><span>THE CREST AWAKENS</span><span>COURAGE · VISION · EXCELLENCE</span></div>
       </motion.div>}
