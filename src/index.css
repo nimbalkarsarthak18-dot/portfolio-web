@@ -154,12 +154,12 @@ button{font:inherit}
 .intro-particles{position:absolute;inset:0;pointer-events:none}
 .intro-particles i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ff4968;box-shadow:0 0 12px #ff294d;opacity:.5;animation:introFloat calc(3s + (var(--i)%5)*.7s) ease-in-out infinite alternate}
 @keyframes introFloat{to{transform:translate3d(12px,-30px,0);opacity:1}}
-.intro-core{position:relative;z-index:2;width:min(90vw,900px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.intro-core{position:absolute;z-index:4;left:50%;bottom:clamp(48px,8vh,92px);transform:translateX(-50%);width:min(92vw,900px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 12px}
 .intro-monogram{width:86px;height:86px;display:grid;place-items:center;margin-bottom:30px;border:1px solid rgba(255,74,105,.7);background:linear-gradient(145deg,rgba(255,39,78,.22),rgba(8,5,9,.7));box-shadow:0 0 55px rgba(255,25,68,.2),inset 0 0 24px rgba(255,40,80,.12);font:700 26px var(--mono);letter-spacing:-2px}
 .intro-overline{color:#ff8296;font:9px var(--mono);letter-spacing:3px}
-.intro-core h1{margin:24px 0 12px;font:700 clamp(34px,7vw,76px)/1 var(--display);letter-spacing:-.075em}
+.intro-core h1{margin:15px 0 10px;font:700 clamp(27px,5vw,58px)/1 var(--display);letter-spacing:-.075em}
 .intro-core h1 span{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.7)}
-.intro-core>p{color:#a49aa4;font:10px var(--mono);letter-spacing:4px}
+.intro-core>p{color:#a49aa4;font:9px var(--mono);letter-spacing:2.5px}
 .intro-enter{display:flex;align-items:center;gap:12px;margin-top:28px;padding:12px 17px;border:1px solid rgba(255,64,96,.48);background:rgba(255,37,75,.08);color:#fff;font:9px var(--mono);letter-spacing:1.5px;cursor:pointer;transition:.25s}
 .intro-enter:hover{background:rgba(255,37,75,.2);box-shadow:0 0 28px rgba(255,37,75,.2);transform:translateY(-2px)}
 .intro-corner,.intro-bottomline{position:absolute;color:#817681;font:8px var(--mono);letter-spacing:1.4px}
@@ -191,3 +191,11 @@ button{font:inherit}
 .cinematic-intro-3d .intro-corner,.cinematic-intro-3d .intro-bottomline{z-index:4;text-shadow:0 2px 12px #000}
 @media(max-width:760px){.intro-reactor-canvas{opacity:.72}.cinematic-intro-3d .intro-monogram{width:76px;height:76px}.cinematic-intro-3d .intro-core{width:94vw}.cinematic-intro-3d .intro-core h1{font-size:clamp(30px,8vw,52px)}}
 @media(prefers-reduced-motion:reduce){.cinematic-intro-3d .intro-enter:before{animation:none}}
+
+.cinematic-intro-3d .intro-core{bottom:clamp(42px,7vh,76px);text-shadow:0 5px 32px rgba(0,0,0,.95)}
+.cinematic-intro-3d .intro-overline{padding:0;border:0;background:transparent;color:#ff738b;font-size:9px;letter-spacing:2.5px}
+.cinematic-intro-3d .intro-core h1{margin-top:13px}
+.cinematic-intro-3d .intro-core>p{margin-top:2px;color:#d1c3ca;letter-spacing:2px}
+.cinematic-intro-3d .intro-enter{margin-top:18px;padding:11px 16px;background:rgba(130,5,30,.28);border-color:rgba(255,65,98,.62)}
+@media(max-height:700px){.cinematic-intro-3d .intro-core{bottom:34px}.cinematic-intro-3d .intro-core h1{font-size:clamp(24px,4vw,42px)}.cinematic-intro-3d .intro-enter{margin-top:10px}}
+@media(max-width:600px){.cinematic-intro-3d .intro-core{bottom:54px}.cinematic-intro-3d .intro-overline{font-size:7px;letter-spacing:1.4px}.cinematic-intro-3d .intro-core h1{font-size:clamp(23px,7vw,36px)}.cinematic-intro-3d .intro-core>p{font-size:7px;letter-spacing:1px}}
