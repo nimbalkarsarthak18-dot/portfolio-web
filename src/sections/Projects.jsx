@@ -9,56 +9,15 @@ import { projectsData } from '../data/projectsData';
 import ProjectModal from '../components/ProjectModal';
 
 const fields = [
-  {
-    name: 'Machine Learning',
-    theme: 'ml',
-    icon: BrainCircuit,
-    eyebrow: 'MODEL RESEARCH // PREDICTIVE SYSTEMS',
-    title: 'MACHINE LEARNING LAB',
-    description: 'A focused environment for model training, evaluation, data exploration and predictive systems.',
-    labels: ['MODEL TRAINING', 'FEATURE ANALYSIS', 'PERFORMANCE METRICS'],
-    stats: ['PYTHON', 'SCIKIT-LEARN', 'MODEL EVALUATION']
-  },
-  {
-    name: 'AWS',
-    theme: 'aws',
-    icon: Cloud,
-    eyebrow: 'CLOUD INFRASTRUCTURE // DEPLOYMENT',
-    title: 'CLOUD OPERATIONS ENVIRONMENT',
-    description: 'Cloud architecture, model storage and application deployment workflows.',
-    labels: ['S3 MODEL STORAGE', 'CLOUD SERVICES', 'WEB APP DEPLOYMENT'],
-    stats: ['AMAZON S3', 'CLOUD', 'DEPLOYMENT']
-  },
-  {
-    name: 'IoT',
-    theme: 'iot',
-    icon: Cpu,
-    eyebrow: 'CONNECTED HARDWARE // EDGE SYSTEMS',
-    title: 'EMBEDDED SYSTEMS WORKBENCH',
-    description: 'A hardware-focused workspace for microcontrollers, sensor networks and automation.',
-    labels: ['ESP32 / ARDUINO', 'SENSOR TELEMETRY', 'AUTOMATION'],
-    stats: ['MICROCONTROLLERS', 'SENSORS', 'CONTROL SYSTEMS']
-  },
-  {
-    name: 'Cybersecurity',
-    theme: 'security',
-    icon: ShieldCheck,
-    eyebrow: 'DEFENSIVE SECURITY // NETWORK VISIBILITY',
-    title: 'SECURITY OPERATIONS ROOM',
-    description: 'Defensive security experiments, authorized network checks and evidence-based monitoring.',
-    labels: ['NETWORK MONITORING', 'TCP SERVICE CHECKS', 'CSV REPORTING'],
-    stats: ['PYTHON', 'NETWORKING', 'DEFENSIVE SECURITY']
-  },
-  {
-    name: 'Generative AI',
-    theme: 'genai',
-    icon: Sparkles,
-    eyebrow: 'GENERATIVE SYSTEMS // LANGUAGE MODELS',
-    title: 'GENERATIVE AI STUDIO',
-    description: 'A dedicated space for language-model applications, retrieval workflows and AI-assisted tools.',
-    labels: ['LLM APPLICATIONS', 'RETRIEVAL WORKFLOWS', 'AI ASSISTANTS'],
-    stats: ['LLMs', 'RAG', 'AI APPLICATIONS']
-  }
+  { name: 'Machine Learning', theme: 'ml', icon: BrainCircuit, eyebrow: 'MODEL RESEARCH // PREDICTIVE SYSTEMS', title: 'MACHINE LEARNING LAB', description: 'Model training, evaluation, data exploration and predictive systems.', labels: ['MODEL TRAINING','FEATURE ANALYSIS','PERFORMANCE METRICS'], stats: ['PYTHON','SCIKIT-LEARN','MODEL EVALUATION'] },
+  { name: 'Data Analytics', theme: 'data', icon: Database, eyebrow: 'DATA INTELLIGENCE // VISUAL ANALYTICS', title: 'DATA ANALYTICS STUDIO', description: 'Exploratory analysis, dashboards, statistical insights and data storytelling.', labels: ['DATA CLEANING','VISUALIZATION','BUSINESS INSIGHTS'], stats: ['PANDAS','NUMPY','MATPLOTLIB'] },
+  { name: 'IoT', theme: 'iot', icon: Cpu, eyebrow: 'CONNECTED HARDWARE // EDGE SYSTEMS', title: 'IOT & EMBEDDED WORKBENCH', description: 'Microcontrollers, sensors, MQTT telemetry and automation systems.', labels: ['ESP32 / ARDUINO','SENSOR TELEMETRY','AUTOMATION'], stats: ['MICROCONTROLLERS','SENSORS','MQTT'] },
+  { name: 'AWS', theme: 'aws', icon: Cloud, eyebrow: 'CLOUD INFRASTRUCTURE // DEPLOYMENT', title: 'CLOUD OPERATIONS ENVIRONMENT', description: 'Cloud architecture, model storage and application deployment workflows.', labels: ['S3 MODEL STORAGE','CLOUD SERVICES','WEB APP DEPLOYMENT'], stats: ['AMAZON S3','CLOUD','DEPLOYMENT'] },
+  { name: 'Cybersecurity', theme: 'security', icon: ShieldCheck, eyebrow: 'DEFENSIVE SECURITY // NETWORK VISIBILITY', title: 'SECURITY OPERATIONS ROOM', description: 'Defensive security experiments, authorized network checks and monitoring.', labels: ['NETWORK MONITORING','TCP CHECKS','CSV REPORTING'], stats: ['PYTHON','NETWORKING','DEFENSIVE SECURITY'] },
+  { name: 'Generative AI', theme: 'genai', icon: Sparkles, eyebrow: 'GENERATIVE SYSTEMS // LANGUAGE MODELS', title: 'GENERATIVE AI STUDIO', description: 'Language-model applications, retrieval workflows and AI-assisted tools.', labels: ['LLM APPLICATIONS','RETRIEVAL','AI ASSISTANTS'], stats: ['LLMs','RAG','AI APPLICATIONS'] },
+  { name: 'Robotics', theme: 'robotics', icon: Network, eyebrow: 'AUTONOMOUS SYSTEMS // ROBOTICS', title: 'ROBOTICS DEVELOPMENT BAY', description: 'Autonomous movement, rescue systems, sensing and robotic prototypes.', labels: ['AUTONOMOUS SYSTEMS','ROBOT CONTROL','SENSING'], stats: ['ROBOTICS','CONTROL','COMPUTER VISION'] },
+  { name: 'Mechanical Design', theme: 'mechanical', icon: Layers3, eyebrow: 'CAD // MECHANICAL ENGINEERING', title: 'MECHANICAL DESIGN WORKSHOP', description: 'CAD models, assemblies, mechanisms and component improvement.', labels: ['3D MODELLING','ASSEMBLIES','DESIGN IMPROVEMENT'], stats: ['SOLIDWORKS','CREO','AUTOCAD'] },
+  { name: 'Engineering Projects', theme: 'engineering', icon: Code2, eyebrow: 'ENGINEERING // APPLIED INNOVATION', title: 'ENGINEERING INNOVATION LAB', description: 'Interdisciplinary engineering concepts, reports and applied prototypes.', labels: ['PROTOTYPING','SYSTEM DESIGN','RESEARCH'], stats: ['DESIGN','ANALYSIS','INNOVATION'] }
 ];
 
 const awsProject = {
@@ -100,18 +59,22 @@ const securityProject = {
 };
 
 function getProjects(fieldName) {
-  if (fieldName === 'Machine Learning') {
-    return projectsData.filter((project) => project.category === 'Machine Learning');
-  }
-  if (fieldName === 'Data Analytics') {
-    return projectsData.filter((project) => project.category === 'Data Analytics');
-  }
-  if (fieldName === 'IoT') {
-    return projectsData.filter((project) => project.category === 'IoT & Robotics');
-  }
-  if (fieldName === 'AWS') return [awsProject];
-  if (fieldName === 'Cybersecurity') return [securityProject];
-  return [];
+  const categoryMap = {
+    'Machine Learning': ['Machine Learning'],
+    'Data Analytics': ['Data Analytics'],
+    'IoT': ['IoT & Robotics'],
+    'AWS': ['AWS'],
+    'Cybersecurity': ['Cybersecurity'],
+    'Generative AI': ['Generative AI'],
+    'Robotics': ['Robotics'],
+    'Mechanical Design': ['Mechanical Design'],
+    'Engineering Projects': ['Engineering Projects']
+  };
+  const selected = categoryMap[fieldName] || [];
+  const fromArchive = projectsData.filter((project) => selected.includes(project.category));
+  if (fieldName === 'AWS') return [...fromArchive, awsProject];
+  if (fieldName === 'Cybersecurity') return [...fromArchive, securityProject];
+  return fromArchive;
 }
 
 function EnvironmentPanel({ field }) {
@@ -217,7 +180,7 @@ export default function Projects() {
         <div className="projects-kicker">
           <span>PROJECTS &amp; INNOVATION LAB</span>
           <span className="projects-kicker-line" />
-          <small>FIELD INDEX // 05 DOMAINS</small>
+          <small>FIELD INDEX // 09 DOMAINS</small>
         </div>
 
         <div className="projects-heading">
