@@ -66,7 +66,7 @@ export default function Portfolio() {
       {introVisible && <motion.div className="cinematic-intro" initial={{opacity:1}} exit={{opacity:0,scale:1.025,filter:'blur(12px)'}} transition={{duration:.9,ease:[.76,0,.24,1]}}>
         <div className="intro-grid"/>
         <div className="intro-scan"/>
-        <div className="intro-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{'--i':i}}/>)}</div>
+        <div className="intro-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:`${(i*47+9)%100}%`,top:`${(i*31+7)%100}%`,animationDelay:`${i*.13}s`,animationDuration:`${3+(i%5)*.7}s`}}/>)}</div>
         <div className="intro-corner intro-corner-tl">SN / PORTFOLIO SYSTEM</div><div className="intro-corner intro-corner-br">INDIA · 2026 — 2027 / ONLINE</div>
         <div className="intro-core">
           <motion.div className="intro-monogram" initial={{scale:.65,opacity:0,rotateY:80}} animate={{scale:1,opacity:1,rotateY:0}} transition={{duration:1.1,ease:'easeOut'}}>SN</motion.div>
