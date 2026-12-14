@@ -212,7 +212,7 @@ button {
 .projects-heading h2 span { color:#ff2638; text-shadow:0 0 25px rgba(229,9,20,.35); }
 .projects-heading p { margin-top:.8rem; color:#a6a1a5; font:400 1rem/1.6 'Space Grotesk',sans-serif; }
 .projects-heading-mark { display:flex; align-items:center; gap:.8rem; color:#f12a3a; opacity:.75; font:600 .65rem/1.6 'JetBrains Mono',monospace; letter-spacing:1px; }
-.field-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.7rem; margin:2rem 0 1.5rem; }
+.field-selector { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.7rem; margin:2rem 0 1.5rem; }
 .field-selector-label,.field-selector-button { min-height:58px; display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.75rem; border:1px solid rgba(229,9,20,.45); border-radius:5px; background:rgba(8,8,10,.82); color:#eee; font:600 .85rem 'JetBrains Mono',monospace; letter-spacing:.2px; }
 .field-selector-label { color:#ff3445; font-size:.72rem; letter-spacing:1px; }
 .field-selector-button { cursor:pointer; transition:background .25s,border-color .25s,box-shadow .25s,transform .25s; }
