@@ -407,3 +407,12 @@ button {
   .field-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-selector-label { grid-column: 1 / -1; }
 }
+
+
+/* Match the large hero portrait scale from the reference recording */
+.hero-visual{height:min(720px,72vw);min-height:590px}
+.hero-portrait-frame{width:min(92%,540px);max-height:650px;aspect-ratio:4/5;padding:11px;transform:rotate(1deg)}
+.hero-orbit{width:108%;height:55%}
+.hero-orbit-b{width:122%;height:70%}
+@media(max-width:900px){.hero-visual{height:620px;min-height:0;max-width:700px}}
+@media(max-width:560px){.hero-visual{height:470px}.hero-portrait-frame{width:82%;max-height:unset;padding:8px}}
